@@ -1,17 +1,28 @@
 """Build an ASS subtitle file (word-highlight captions + opening hook) in kiimchistka brand colours.
 
-usage: make_subs.py words.json out.ass
+usage: make_subs.py words.json out.ass [preset]
 words.json: list of segments from faster-whisper, each with "words": [[start, end, word], ...]
 """
 import json
 import sys
 
 SRC, OUT = sys.argv[1], sys.argv[2]
+PRESET = sys.argv[3] if len(sys.argv) > 3 else "D"
 
 # brand colours (logo): blue drop + navy wordmark + white
 BLUE = "&H00F1973B&"   # #3B97F1 in ASS BGR
 NAVY = "&H00472A0E&"   # #0E2A47
 WHITE = "&H00FFFFFF&"
+
+# style presets: font, size, text, outline, active-word mode, uppercase
+#   mode "color": active word recoloured; mode "blob": active word sits on a thick coloured outline
+PRESETS = {
+    "A": dict(font="KNunito", size=80, text=WHITE, line=NAVY, bord=6, mode="blob", hi=BLUE, upper=False),
+    "B": dict(font="KRubik", size=78, text=WHITE, line=BLUE, bord=7, mode="color", hi=NAVY, upper=False),
+    "C": dict(font="KRubik", size=74, text=WHITE, line=NAVY, bord=16, mode="color", hi="&H00FFBF6F&", upper=False, box=True),
+    "D": dict(font="KMont9", size=72, text=WHITE, line="&H00000000&", bord=4, mode="blob", hi=BLUE, upper=True),
+}
+P = PRESETS[PRESET]
 
 HOOK = "Бұл пальтоны\\Nқұтқаруға бола ма?"
 HOOK_END = 3.0
@@ -64,8 +75,8 @@ ScaledBorderAndShadow: yes
 
 [V4+ Styles]
 Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
-Style: Sub,KiimXB,78,{WHITE},{WHITE},{NAVY},&H80000000&,0,0,0,0,100,100,0,0,1,7,3,2,0,0,0,1
-Style: Hook,KiimXB,84,{WHITE},{WHITE},{BLUE},&H00000000&,0,0,0,0,100,100,0,0,3,22,0,5,0,0,0,1
+Style: Sub,{P["font"]},{P["size"]},{P["text"]},{P["text"]},{P["line"]},&H80000000&,0,0,0,0,100,100,0,0,{3 if P.get("box") else 1},{P["bord"]},{0 if P.get("box") else 3},2,0,0,0,1
+Style: Hook,{P["font"]},84,{WHITE},{WHITE},{BLUE},&H00000000&,0,0,0,0,100,100,0,0,3,22,0,5,0,0,0,1
 
 [Events]
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
@@ -85,8 +96,15 @@ for i, ch in enumerate(chunks):
         en = ch[j + 1][0] if j + 1 < len(ch) else end_chunk
         parts = []
         for k, x in enumerate(ch):
-            t = x[2].upper()
-            parts.append(f"{{\\c{BLUE}}}{t}{{\\c{WHITE}}}" if k == j else t)
+            t = x[2].upper() if P["upper"] else x[2]
+            if k != j:
+                parts.append(t)
+            elif P["mode"] == "color" and P.get("box"):
+                parts.append(f"{{\\c{P['hi']}}}{t}{{\\c{P['text']}}}")
+            elif P["mode"] == "color":
+                parts.append(f"{{\\c{P['hi']}\\3c{WHITE}}}{t}{{\\c{P['text']}\\3c{P['line']}}}")
+            else:
+                parts.append(f"{{\\c{WHITE}\\3c{P['hi']}\\bord16\\shad0}}{t}{{\\r}}")
         pop = "\\fscx92\\fscy92\\t(0,120,\\fscx100\\fscy100)" if j == 0 else ""
         ev.append(f"Dialogue: 1,{ts(st)},{ts(en)},Sub,,0,0,0,,{{\\an2\\pos({SUB_X},{SUB_Y}){pop}}}{' '.join(parts)}")
 
