@@ -67,13 +67,8 @@ EDL = [
 ]
 
 GRADE = (
-    # deep shadows, contrast; teal shadows / warm highlights, mid-tones left near neutral for skin
-    "eq=contrast=1.14:brightness=-0.035:saturation=0.9:gamma=0.94,"
-    "curves=r='0/0 0.25/0.21 0.5/0.5 0.75/0.79 1/0.97':"
-    "g='0/0 0.25/0.23 0.5/0.49 0.75/0.75 1/0.94':"
-    "b='0/0.03 0.25/0.28 0.5/0.49 0.75/0.70 1/0.88',"
-    "curves=all='0/0 0.12/0.07 0.5/0.47 0.92/0.88 1/0.93',"
-    "vignette=angle=PI/4.5"
+    # natural look: keep the real colours and brightness, just a touch of contrast and saturation
+    "eq=contrast=1.05:saturation=1.07:gamma=1.0"
 )
 
 
@@ -166,8 +161,8 @@ GROUPS = [
     ["түктелген", "жерін", "барлығын", "құртып,"],
     ["қайтадан", "жаңа", "күйіне"], ["келтіретін", "боламыз."],
 ]
-YELLOW_WORDS = {"проблемалары", "түктелген,", "дақтар", "тазалап,", "үтіктеп,", "құртып,"}
-HANDWRITTEN_GROUP = 11  # "қайтадан жаңа күйіне" -> handwritten, animated accent
+YELLOW_WORDS = set()  # plain white captions
+HANDWRITTEN_GROUP = None  # "қайтадан жаңа күйіне" -> handwritten, animated accent
 YELLOW = "&H003DC8FF&"  # #FFC83D
 WHITE = "&H00FFFFFF&"
 
@@ -195,8 +190,9 @@ for gi, g in enumerate(GROUPS):
             f"\\t(220,340,\\fscx100\\fscy100)}}{g[0]} {{\\c{YELLOW}}}{' '.join(g[1:])}")
         continue
     text = " ".join(f"{{\\c{YELLOW}}}{w}{{\\c{WHITE}}}" if w in YELLOW_WORDS else w for w in g)
-    events.append(f"Dialogue: 0,{ts(start)},{ts(end)},Sub,,0,0,0,,"
-                  f"{{\\an5\\pos(540,1150)\\fad(50,40)\\fscx96\\fscy96\\t(0,90,\\fscx100\\fscy100)}}{text}")
+    for layer, extra, dx, dy in ((0, "\\c&H000000&\\alpha&H60&\\blur9", 3, 4), (1, "", 0, 0)):
+        events.append(f"Dialogue: {layer},{ts(start)},{ts(end)},Sub,,0,0,0,,"
+                      f"{{\\an2\\pos({483 + dx},{1290 + dy})\\fad(80,60)\\fsp-1{extra}}}{text}")
 
 ass = f"""[Script Info]
 ScriptType: v4.00+
@@ -207,7 +203,7 @@ ScaledBorderAndShadow: yes
 
 [V4+ Styles]
 Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
-Style: Sub,KInterBold,72,{WHITE},{WHITE},{WHITE},&H00000000&,0,0,0,0,100,100,-0.5,0,1,0,0,5,0,0,0,1
+Style: Sub,KSFSB,66,{WHITE},{WHITE},{WHITE},&H00000000&,0,0,0,0,100,100,-0.5,0,1,0,0,5,0,0,0,1
 Style: Hand,KCaveat,132,{WHITE},{WHITE},{WHITE},&H00000000&,0,0,0,0,100,100,0,0,1,0,0,5,0,0,0,1
 
 [Events]
