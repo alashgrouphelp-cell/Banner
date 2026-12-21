@@ -4,6 +4,7 @@ usage: make_subs.py words.json out.ass [preset]
 words.json: list of segments from faster-whisper, each with "words": [[start, end, word], ...]
 """
 import json
+import os
 import sys
 
 SRC, OUT = sys.argv[1], sys.argv[2]
@@ -88,6 +89,8 @@ Style: Hook,{P["font"]},84,{WHITE},{WHITE},{BLUE},&H00000000&,0,0,0,0,100,100,0,
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
 """
 ev = []
+HOOK_FONT = os.environ.get("HOOK_FONT", "KCaveat")
+HOOK_SCALE = float(os.environ.get("HOOK_SCALE", "1"))
 if P.get("hook") == "chalk":
     l1, l2 = HOOK.split("\\N")
     anim = "\\fad(200,250)\\fscx70\\fscy70\\t(0,260,\\fscx104\\fscy104)\\t(260,400,\\fscx100\\fscy100)"
@@ -95,7 +98,7 @@ if P.get("hook") == "chalk":
         a = anim  # \t times are relative to the event start, which is already delayed
         for layer, extra in ((3, "\\c&H1A0D05&\\3c&H1A0D05&\\bord14\\alpha&H58&\\blur22"), (4, f"\\c{col}")):
             ev.append(f"Dialogue: {layer},{ts(delay / 1000)},{ts(HOOK_END)},Hook,,0,0,0,,"
-                      f"{{\\an5\\pos({x + (4 if layer == 3 else 0)},{y + (6 if layer == 3 else 0)})\\fnKCaveat\\fs{size}\\bord0\\shad0\\frz-3{a}{extra}}}{txt}")
+                      f"{{\\an5\\pos({x + (4 if layer == 3 else 0)},{y + (6 if layer == 3 else 0)})\\fn{HOOK_FONT}\\fs{round(size * HOOK_SCALE)}\\bord0\\shad0\\frz-3{a}{extra}}}{txt}")
 else:
   # hook: pops in, settles, fades out — centred on screen
   ev.append(
