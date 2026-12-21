@@ -17,7 +17,7 @@ img = photo.crop((x0, y0, x0 + W, y0 + H))
 # dark gradient on the lower half so white text reads on the bright floor
 grad = Image.new("L", (1, H), 0)
 for y in range(H):
-    t = max(0.0, (y - 950) / (H - 950))
+    t = max(0.0, (y - 700) / (H - 700))
     grad.putpixel((0, y), int(215 * min(1.0, t * 1.35) ** 1.15))
 shade = Image.new("RGB", (W, H), (8, 18, 30))
 img = Image.composite(shade, img, grad.resize((W, H)))
@@ -38,7 +38,8 @@ def shadow_text(xy, text, font):
     ImageDraw.Draw(img).text(xy, text, font=font, fill="white")
 
 
-y = 1195
+Y0 = 1000
+y = Y0
 for ln in lines:
     shadow_text((LX, y), ln, big)
     y += 98
@@ -56,7 +57,7 @@ d.text((LX + px - bx[0], top + py - bx[1]), label, font=pill_f, fill="white")
 # optional: check all text boxes sit inside Instagram's safe zone (white area of a mask image)
 if len(sys.argv) > 4:
     mask = Image.open(sys.argv[4]).convert("L").resize((W, H), Image.NEAREST)
-    boxes = [d.textbbox((LX, 1195 + i * 98), ln, font=big) for i, ln in enumerate(lines)]
+    boxes = [d.textbbox((LX, Y0 + i * 98), ln, font=big) for i, ln in enumerate(lines)]
     boxes.append((LX, top, LX + tw + 2 * px, top + th + 2 * py))
     for b in boxes:
         ok = all(mask.getpixel((x, yy)) > 245 for x in (b[0], b[2]) for yy in (b[1], b[3]))
