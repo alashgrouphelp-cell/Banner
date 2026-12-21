@@ -202,9 +202,9 @@ for gi, g in enumerate(GROUPS):
             on = "\\alpha&HA0&" if shadow else "\\alpha&H00&\\blur0"
             parts.append(f"{{{dim}\\t({at - 40},{at + 110},{on})}}{w}")
         return " ".join(parts)
-    pos = "\\an5\\pos(540,960)\\fad(70,60)"
+    pos = "\\an5\\pos(540,1150)\\fad(70,60)"
     events.append(f"Dialogue: 0,{ts(start)},{ts(end)},Sub,,0,0,0,,"
-                  f"{{\\an5\\pos(542,965)\\fad(70,60)\\c&H000000&\\3c&H000000&\\alpha&HA0&\\blur10}}{body(True)}")
+                  f"{{\\an5\\pos(542,1155)\\fad(70,60)\\c&H000000&\\3c&H000000&\\alpha&HA0&\\blur10}}{body(True)}")
     events.append(f"Dialogue: 1,{ts(start)},{ts(end)},Sub,,0,0,0,,{{{pos}}}{body(False)}")
 
 ass = f"""[Script Info]
