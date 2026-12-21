@@ -24,7 +24,7 @@ PRESETS = {
     "D": dict(font="KMont9", size=72, text=WHITE, line="&H00000000&", bord=4, mode="blob", hi=BLUE, upper=True),
     # "R": like the reference reel — clean Inter Display, white, no outline, soft shadow,
     # sits a little below centre; hook in handwritten Caveat, white + brand blue
-    "R": dict(font="KInterSB", size=66, text=WHITE, line=WHITE, bord=0, mode="none", hi=BLUE, upper=False,
+    "R": dict(font="KSFSB", size=66, text=WHITE, line=WHITE, bord=0, mode="none", hi=BLUE, upper=False,
               soft=True, y=1290, hook="chalk"),
 }
 P = PRESETS[PRESET]
