@@ -153,12 +153,12 @@ WORDS = [
 SPEECH_END = 21.35
 # caption groups (2-5 words), split on meaning
 GROUPS = [
-    ["Бұл", "клиентіміздің", "пальтосында"], ["бір-екі", "проблемалары", "бар."],
+    ["Бұл", "клиентіміздің"], ["пальтосында", "бір-екі"], ["проблемалары", "бар."],
     ["Бұл", "ішкі", "жағында"], ["осындай", "түктелген,"],
-    ["сыртқы", "жағында", "да", "түктелген,"], ["бір-екі", "жерінде", "моменттер", "бар."],
+    ["сыртқы", "жағында"], ["да", "түктелген,"], ["бір-екі", "жерінде"], ["моменттер", "бар."],
     ["И", "майда-майда", "көзге"], ["түсетін", "дақтар", "бар."],
     ["Бұны", "біз", "жақсылап,"], ["тазалап,", "үтіктеп,"],
-    ["түктелген", "жерін", "барлығын", "құртып,"],
+    ["түктелген", "жерін"], ["барлығын", "құртып,"],
     ["қайтадан", "жаңа", "күйіне"], ["келтіретін", "боламыз."],
 ]
 YELLOW_WORDS = set()  # plain white captions
@@ -189,10 +189,23 @@ for gi, g in enumerate(GROUPS):
             f"{{\\an5\\pos(540,1150)\\fad(60,120)\\frz-4\\fscx40\\fscy40\\t(0,220,\\fscx112\\fscy112)"
             f"\\t(220,340,\\fscx100\\fscy100)}}{g[0]} {{\\c{YELLOW}}}{' '.join(g[1:])}")
         continue
-    text = " ".join(f"{{\\c{YELLOW}}}{w}{{\\c{WHITE}}}" if w in YELLOW_WORDS else w for w in g)
-    for layer, extra, dx, dy in ((0, "\\c&H000000&\\alpha&H60&\\blur9", 3, 4), (1, "", 0, 0)):
-        events.append(f"Dialogue: {layer},{ts(start)},{ts(end)},Sub,,0,0,0,,"
-                      f"{{\\an2\\pos({483 + dx},{1290 + dy})\\fad(80,60)\\fsp-1{extra}}}{text}")
+    # reference style: the whole phrase is on screen, words not yet spoken are faint and soft,
+    # each word "lights up" to solid white when it is said
+    def body(shadow):
+        parts = []
+        for k, (wt, w) in enumerate(words):
+            at = int(round((src_to_out(wt) - start) * 1000))
+            if k == 0 or at <= 0:
+                parts.append(w)
+                continue
+            dim = "\\alpha&HFF&" if shadow else "\\alpha&HA8&\\blur2"
+            on = "\\alpha&HA0&" if shadow else "\\alpha&H00&\\blur0"
+            parts.append(f"{{{dim}\\t({at - 40},{at + 110},{on})}}{w}")
+        return " ".join(parts)
+    pos = "\\an5\\pos(540,1170)\\fad(70,60)"
+    events.append(f"Dialogue: 0,{ts(start)},{ts(end)},Sub,,0,0,0,,"
+                  f"{{\\an5\\pos(542,1175)\\fad(70,60)\\c&H000000&\\3c&H000000&\\alpha&HA0&\\blur10}}{body(True)}")
+    events.append(f"Dialogue: 1,{ts(start)},{ts(end)},Sub,,0,0,0,,{{{pos}}}{body(False)}")
 
 ass = f"""[Script Info]
 ScriptType: v4.00+
@@ -203,7 +216,7 @@ ScaledBorderAndShadow: yes
 
 [V4+ Styles]
 Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
-Style: Sub,KSFSB,66,{WHITE},{WHITE},{WHITE},&H00000000&,0,0,0,0,100,100,-0.5,0,1,0,0,5,0,0,0,1
+Style: Sub,KSFSB,76,{WHITE},{WHITE},{WHITE},&H00000000&,0,0,0,0,100,100,-1.5,0,1,1,0,5,0,0,0,1
 Style: Hand,KCaveat,132,{WHITE},{WHITE},{WHITE},&H00000000&,0,0,0,0,100,100,0,0,1,0,0,5,0,0,0,1
 
 [Events]
