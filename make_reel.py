@@ -34,17 +34,17 @@ def run(cmd):
 FACE = (0.44, 0.42)
 EDL = [
     # talk: alternate wide / close / medium on phrase boundaries
-    dict(kind="talk", s=0.00, e=1.90, zoom=(1.00, 1.05, *FACE)),            # wide, slow push in
-    dict(kind="talk", s=1.90, e=4.10, zoom=(1.32, 1.38, *FACE)),            # close-up
-    dict(kind="talk", s=4.10, e=6.04, zoom=(1.16, 1.10, *FACE)),            # medium, pull out
+    dict(kind="talk", s=0.00, e=1.90, zoom=(1.00, 1.00, *FACE)),            # wide, slow push in
+    dict(kind="talk", s=1.90, e=4.10, zoom=(1.00, 1.00, *FACE)),            # close-up
+    dict(kind="talk", s=4.10, e=6.04, zoom=(1.00, 1.00, *FACE)),            # medium, pull out
     dict(kind="talk", s=6.04, e=6.85, zoom=(1.00, 1.06, 0.5, 0.5)),         # lining detail (B-roll over voice)
     dict(kind="talk", s=7.25, e=8.12, zoom=(1.06, 1.12, 0.5, 0.5)),         # pause 6.85-7.25 removed
     dict(kind="talk", s=8.12, e=10.66, zoom=(1.12, 1.00, 0.5, 0.5)),        # zoom out reveal
-    dict(kind="talk", s=10.66, e=12.70, zoom=(1.30, 1.36, *FACE)),          # close-up
-    dict(kind="talk", s=12.70, e=14.47, zoom=(1.00, 1.04, *FACE)),          # wide
-    dict(kind="talk", s=14.60, e=16.60, zoom=(1.18, 1.24, *FACE)),          # pause 14.47-14.60 removed
-    dict(kind="talk", s=16.60, e=18.80, zoom=(1.04, 1.00, *FACE)),          # wide, pull out
-    dict(kind="talk", s=18.80, e=21.45, zoom=(1.30, 1.40, *FACE)),          # close-up push on the promise
+    dict(kind="talk", s=10.66, e=12.70, zoom=(1.00, 1.00, *FACE)),          # close-up
+    dict(kind="talk", s=12.70, e=14.47, zoom=(1.00, 1.00, *FACE)),          # wide
+    dict(kind="talk", s=14.60, e=16.60, zoom=(1.00, 1.00, *FACE)),          # pause 14.47-14.60 removed
+    dict(kind="talk", s=16.60, e=18.80, zoom=(1.00, 1.00, *FACE)),          # wide, pull out
+    dict(kind="talk", s=18.80, e=21.45, zoom=(1.00, 1.00, *FACE)),          # close-up push on the promise
     # B-roll process: speed ramps (fast -> real time), motion blur
     dict(kind="broll", s=21.60, e=23.82, ramp=(2.6, 1.0), zoom=(1.10, 1.00, 0.5, 0.5)),
     dict(kind="broll", s=23.82, e=25.76, ramp=(2.4, 1.0), zoom=(1.00, 1.08, 0.5, 0.5)),
@@ -202,9 +202,9 @@ for gi, g in enumerate(GROUPS):
             on = "\\alpha&HA0&" if shadow else "\\alpha&H00&\\blur0"
             parts.append(f"{{{dim}\\t({at - 40},{at + 110},{on})}}{w}")
         return " ".join(parts)
-    pos = "\\an5\\pos(483,1250)\\fad(70,60)"
+    pos = "\\an5\\pos(540,960)\\fad(70,60)"
     events.append(f"Dialogue: 0,{ts(start)},{ts(end)},Sub,,0,0,0,,"
-                  f"{{\\an5\\pos(485,1255)\\fad(70,60)\\c&H000000&\\3c&H000000&\\alpha&HA0&\\blur10}}{body(True)}")
+                  f"{{\\an5\\pos(542,965)\\fad(70,60)\\c&H000000&\\3c&H000000&\\alpha&HA0&\\blur10}}{body(True)}")
     events.append(f"Dialogue: 1,{ts(start)},{ts(end)},Sub,,0,0,0,,{{{pos}}}{body(False)}")
 
 ass = f"""[Script Info]
@@ -216,7 +216,7 @@ ScaledBorderAndShadow: yes
 
 [V4+ Styles]
 Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
-Style: Sub,KSFSB,76,{WHITE},{WHITE},{WHITE},&H00000000&,0,0,0,0,100,100,-1.5,0,1,1,0,5,0,0,0,1
+Style: Sub,KSFSB,64,{WHITE},{WHITE},{WHITE},&H00000000&,0,0,0,0,100,100,-1.5,0,1,1,0,5,0,0,0,1
 Style: Hand,KCaveat,132,{WHITE},{WHITE},{WHITE},&H00000000&,0,0,0,0,100,100,0,0,1,0,0,5,0,0,0,1
 
 [Events]
