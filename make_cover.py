@@ -23,10 +23,10 @@ shade = Image.new("RGB", (W, H), (8, 18, 30))
 img = Image.composite(shade, img, grad.resize((W, H)))
 
 d = ImageDraw.Draw(img)
-big = ImageFont.truetype(f"{FONTS}/M700.ttf", 92)
-pill_f = ImageFont.truetype(f"{FONTS}/M600.ttf", 40)
+big = ImageFont.truetype(f"{FONTS}/M700.ttf", 82)
+pill_f = ImageFont.truetype(f"{FONTS}/M600.ttf", 38)
 
-LX = 70
+LX = 110
 lines = ["КИІМІҢІЗДІ", "KIIMCHISTKA-ҒА"]
 
 
@@ -38,20 +38,28 @@ def shadow_text(xy, text, font):
     ImageDraw.Draw(img).text(xy, text, font=font, fill="white")
 
 
-y = 1250
+y = 1195
 for ln in lines:
     shadow_text((LX, y), ln, big)
-    y += 108
+    y += 98
 
 # blue pill label, like the existing feed covers
 label = "СЕНІП ТАПСЫРЫҢЫЗ"
 bx = d.textbbox((0, 0), label, font=pill_f)
 tw, th = bx[2] - bx[0], bx[3] - bx[1]
 px, py = 30, 18
-top = y + 22
+top = y + 20
 d = ImageDraw.Draw(img)
 d.rounded_rectangle((LX, top, LX + tw + 2 * px, top + th + 2 * py), radius=16, fill=BLUE)
 d.text((LX + px - bx[0], top + py - bx[1]), label, font=pill_f, fill="white")
 
+# optional: check all text boxes sit inside Instagram's safe zone (white area of a mask image)
+if len(sys.argv) > 4:
+    mask = Image.open(sys.argv[4]).convert("L").resize((W, H), Image.NEAREST)
+    boxes = [d.textbbox((LX, 1195 + i * 98), ln, font=big) for i, ln in enumerate(lines)]
+    boxes.append((LX, top, LX + tw + 2 * px, top + th + 2 * py))
+    for b in boxes:
+        ok = all(mask.getpixel((x, yy)) > 245 for x in (b[0], b[2]) for yy in (b[1], b[3]))
+        print("box", b, "OK" if ok else "OUTSIDE SAFE ZONE")
 img.save(OUT, quality=95)
 print(OUT, img.size, "text bottom:", top + th + 2 * py)
