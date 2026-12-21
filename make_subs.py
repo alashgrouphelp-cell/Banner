@@ -91,7 +91,9 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
 ev = []
 HOOK_FONT = os.environ.get("HOOK_FONT", "KCaveat")
 HOOK_SCALE = float(os.environ.get("HOOK_SCALE", "1"))
-if P.get("hook") == "chalk":
+if os.environ.get("NO_HOOK") == "1":
+    pass  # captions only, no opening hook
+elif P.get("hook") == "chalk":
     l1, l2 = HOOK.split("\\N")
     anim = "\\fad(200,250)\\fscx70\\fscy70\\t(0,260,\\fscx104\\fscy104)\\t(260,400,\\fscx100\\fscy100)"
     for (x, y, txt, col, size, delay) in ((470, 500, l1, WHITE, 172, 0), (555, 640, l2, BLUE, 150, 180)):
