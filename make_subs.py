@@ -21,8 +21,14 @@ PRESETS = {
     "B": dict(font="KRubik", size=78, text=WHITE, line=BLUE, bord=7, mode="color", hi=NAVY, upper=False),
     "C": dict(font="KRubik", size=74, text=WHITE, line=NAVY, bord=16, mode="color", hi="&H00FFBF6F&", upper=False, box=True),
     "D": dict(font="KMont9", size=72, text=WHITE, line="&H00000000&", bord=4, mode="blob", hi=BLUE, upper=True),
+    # "R": like the reference reel — clean Inter Display, white, no outline, soft shadow,
+    # sits a little below centre; hook in handwritten Caveat, white + brand blue
+    "R": dict(font="KInterSB", size=66, text=WHITE, line=WHITE, bord=0, mode="none", hi=BLUE, upper=False,
+              soft=True, y=1290, hook="chalk"),
 }
 P = PRESETS[PRESET]
+if "y" in P:
+    SUB_Y = P["y"]
 
 HOOK = "Бұл пальтоны\\Nқұтқаруға бола ма?"
 HOOK_END = 3.0
@@ -75,20 +81,38 @@ ScaledBorderAndShadow: yes
 
 [V4+ Styles]
 Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
-Style: Sub,{P["font"]},{P["size"]},{P["text"]},{P["text"]},{P["line"]},&H80000000&,0,0,0,0,100,100,0,0,{3 if P.get("box") else 1},{P["bord"]},{0 if P.get("box") else 3},2,0,0,0,1
+Style: Sub,{P["font"]},{P["size"]},{P["text"]},{P["text"]},{P["line"]},&H80000000&,0,0,0,0,100,100,0,0,{3 if P.get("box") else 1},{P["bord"]},{0 if P.get("box") or P.get("soft") else 3},2,0,0,0,1
 Style: Hook,{P["font"]},84,{WHITE},{WHITE},{BLUE},&H00000000&,0,0,0,0,100,100,0,0,3,22,0,5,0,0,0,1
 
 [Events]
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
 """
 ev = []
-# hook: pops in, settles, fades out — centred on screen
-ev.append(
+if P.get("hook") == "chalk":
+    l1, l2 = HOOK.split("\\N")
+    anim = "\\fad(200,250)\\fscx70\\fscy70\\t(0,260,\\fscx104\\fscy104)\\t(260,400,\\fscx100\\fscy100)"
+    for (x, y, txt, col, size, delay) in ((470, 500, l1, WHITE, 172, 0), (555, 640, l2, BLUE, 150, 180)):
+        a = anim  # \t times are relative to the event start, which is already delayed
+        for layer, extra in ((3, "\\c&H1A0D05&\\3c&H1A0D05&\\bord14\\alpha&H58&\\blur22"), (4, f"\\c{col}")):
+            ev.append(f"Dialogue: {layer},{ts(delay / 1000)},{ts(HOOK_END)},Hook,,0,0,0,,"
+                      f"{{\\an5\\pos({x + (4 if layer == 3 else 0)},{y + (6 if layer == 3 else 0)})\\fnKCaveat\\fs{size}\\bord0\\shad0\\frz-3{a}{extra}}}{txt}")
+else:
+  # hook: pops in, settles, fades out — centred on screen
+  ev.append(
     f"Dialogue: 2,{ts(0)},{ts(HOOK_END)},Hook,,0,0,0,,"
     f"{{\\an5\\pos(540,560)\\fad(150,250)\\fscx60\\fscy60\\t(0,220,\\fscx108\\fscy108)\\t(220,360,\\fscx100\\fscy100)}}{HOOK.upper()}"
 )
 
 for i, ch in enumerate(chunks):
+    if P["mode"] == "none":  # whole chunk at once, soft shadow layer underneath
+        nxt = chunks[i + 1][0][0] if i + 1 < len(chunks) else ch[-1][1] + 0.6
+        end_chunk = min(nxt, ch[-1][1] + 0.8)
+        t = " ".join(x[2] for x in ch)
+        t = t.upper() if P["upper"] else t
+        fade = "\\fad(80,60)"
+        ev.append(f"Dialogue: 0,{ts(ch[0][0])},{ts(end_chunk)},Sub,,0,0,0,,{{\\an2\\pos({SUB_X + 3},{SUB_Y + 4}){fade}\\c&H000000&\\alpha&H60&\\blur9\\fsp-1}}{t}")
+        ev.append(f"Dialogue: 1,{ts(ch[0][0])},{ts(end_chunk)},Sub,,0,0,0,,{{\\an2\\pos({SUB_X},{SUB_Y}){fade}\\fsp-1}}{t}")
+        continue
     nxt = chunks[i + 1][0][0] if i + 1 < len(chunks) else ch[-1][1] + 0.6
     end_chunk = min(nxt, ch[-1][1] + 0.8)
     for j, w in enumerate(ch):
