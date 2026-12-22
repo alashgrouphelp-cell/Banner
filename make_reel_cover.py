@@ -4,6 +4,7 @@ the face and inside the Reels / profile-grid safe zones.
 
 usage: make_reel_cover.py frame.png fontsdir out.png [safe_zone_mask.jpg]
 """
+import os
 import sys
 
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
@@ -12,9 +13,11 @@ SRC, FONTS, OUT = sys.argv[1:4]
 MASK = sys.argv[4] if len(sys.argv) > 4 else None
 W, H = 1080, 1920
 BLUE = (59, 151, 241)
-LINES = ["ТҮТІЛГЕН", "ПАЛЬТО"]
-LABEL = "ЖАҢА КҮЙІНЕ КЕЛДІ"
-LX, Y0 = 100, 1140
+# overridable per cover: COVER_LINES="A|B|C" COVER_LABEL=... COVER_SIZE=118 COVER_Y0=1140
+LINES = os.environ.get("COVER_LINES", "ТҮТІЛГЕН|ПАЛЬТО").split("|")
+LABEL = os.environ.get("COVER_LABEL", "ЖАҢА КҮЙІНЕ КЕЛДІ")
+SIZE = int(os.environ.get("COVER_SIZE", "118"))
+LX, Y0 = 100, int(os.environ.get("COVER_Y0", "1140"))
 
 img = Image.open(SRC).convert("RGB").resize((W, H), Image.LANCZOS)
 # natural colour, slight lift like the reel
@@ -26,7 +29,7 @@ for y in range(H):
     grad.putpixel((0, y), int(220 * min(1.0, t * 1.4) ** 1.2))
 img = Image.composite(Image.new("RGB", (W, H), (8, 18, 30)), img, grad.resize((W, H)))
 
-big = ImageFont.truetype(f"{FONTS}/M800.ttf", 118)
+big = ImageFont.truetype(f"{FONTS}/M800.ttf", SIZE)
 pill_f = ImageFont.truetype(f"{FONTS}/M700.ttf", 44)
 boxes = []
 
@@ -44,7 +47,7 @@ def shadow_text(xy, text, font):
 y = Y0
 for ln in LINES:
     shadow_text((LX, y), ln, big)
-    y += 128
+    y += int(SIZE * 1.085)
 
 d = ImageDraw.Draw(img)
 bx = d.textbbox((0, 0), LABEL, font=pill_f)
