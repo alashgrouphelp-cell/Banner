@@ -34,18 +34,21 @@ SHOTS = [
     ("1452", 0.5, 2.0, 1.5, 3), ("1453", 1.0, 2.0, 1.8, 3), ("1456", 1.0, 1.8, 1.5, 3),
     ("1460", 1.0, 2.0, 1.5, 4), ("1461", 0.5, 1.8, 1.5, 4), ("1462", 2.0, 2.0, 2.0, 4), ("1463", 0.5, 2.0, 1.5, 4),
     ("1464", 1.0, 2.0, 1.5, 5), ("1465", 1.0, 2.0, 2.5, 5),
-    ("1466", 1.0, 4.5, 1.3, 6),
+    ("1466", 1.0, 8.8, 1.0, 6),  # play to the end: the client shows the packed coat
 ]
 # the user's text, split over the story
 TEXTS = [
-    dict(lines=["Пальтоңыз түтеленіп", "кетті ме? 🧥"], size=86),
-    dict(lines=["Лақтыруға асықпаңыз!"], size=72),
-    dict(lines=["Біз оны тазалап,"], size=72),
-    dict(lines=["бумен үтіктеп,"], size=72),
-    dict(lines=["түтілген жерлерін кетіріп,"], size=72),
-    dict(lines=["жаңа күйіне келтіреміз ✨"], size=72),
-    dict(lines=["📍 Шымкент, Шаяхметов көшесі, 3/2", "📞 +7 702 000 5000"], size=48, panel=True),
+    dict(lines=["Пальтоңыз түтеленіп", "кетті ме? 🧥"], size=58),
+    dict(lines=["Лақтыруға асықпаңыз!"]),
+    dict(lines=["Біз оны тазалап,"]),
+    dict(lines=["бумен үтіктеп,"]),
+    dict(lines=["түтілген жерлерін кетіріп,"]),
+    dict(lines=["жаңа күйіне келтіреміз ✨"]),
+    dict(lines=["📍 Шымкент, Шаяхметов көшесі, 3/2", "📞 +7 702 000 5000"], size=40, light=True),
 ]
+SIZE = 50
+BLUE, NAVY = (59, 151, 241), (14, 42, 71)
+LEFT, BOTTOM = 96, 1500   # left-aligned stack, inside the Reels safe zone (x 78-888 below y 1195)
 
 # ---------------------------------------------------------------- video shots
 segs, spans, t = [], {}, 0.0
@@ -119,24 +122,56 @@ def draw_line(img, text, size, cy):
     return base
 
 
+def pill_line(img, text, size, x, y, bg, fg):
+    """one rounded pill with text (and colour emoji), top-left at x,y; returns pill height"""
+    f = ImageFont.truetype(SF, size)
+    ef = ImageFont.truetype(EMOJI, 109)
+    esz = int(size * 1.0)
+    parts = []
+    for ch in text:
+        if is_emoji(ch):
+            parts.append(("e", ch))
+        elif parts and parts[-1][0] == "t":
+            parts[-1] = ("t", parts[-1][1] + ch)
+        else:
+            parts.append(("t", ch))
+    tw = sum(esz if k == "e" else f.getlength(v) for k, v in parts)
+    padx, pady = int(size * 0.55), int(size * 0.32)
+    asc, desc = f.getmetrics()
+    th = int(size * 1.02)
+    h = th + 2 * pady
+    sh = Image.new("RGBA", img.size, (0, 0, 0, 0))
+    ImageDraw.Draw(sh).rounded_rectangle((x, y + 6, x + tw + 2 * padx, y + h + 6), radius=h // 2 - 4, fill=(0, 0, 0, 90))
+    img.alpha_composite(sh.filter(ImageFilter.GaussianBlur(10)))
+    d = ImageDraw.Draw(img)
+    d.rounded_rectangle((x, y, x + tw + 2 * padx, y + h), radius=h // 2 - 4, fill=bg)
+    cx, cy = x + padx, y + h / 2
+    for k, v in parts:
+        if k == "t":
+            d.text((cx, cy), v, font=f, fill=fg, anchor="lm")
+            cx += f.getlength(v)
+        else:
+            em = Image.new("RGBA", (140, 140), (0, 0, 0, 0))
+            ImageDraw.Draw(em).text((0, 0), v, font=ef, embedded_color=True)
+            em = em.crop(em.getbbox()).resize((esz, esz), Image.LANCZOS)
+            img.alpha_composite(em, (int(cx), int(cy - esz / 2)))
+            cx += esz
+    return h, tw + 2 * padx
+
+
 overlays = []
 for ti, spec in enumerate(TEXTS):
     img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-    n = len(spec["lines"])
-    gap = spec["size"] * 1.25
-    cy0 = 1100 - gap * (n - 1) / 2 if not spec.get("panel") else 1300 - gap * (n - 1) / 2
-    if spec.get("panel"):
-        # frosted dark panel behind the contact details
-        f = ImageFont.truetype(SF, spec["size"])
-        wmax = max(f.getlength(l) for l in spec["lines"]) + 80
-        ph = gap * n + 50
-        panel = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-        ImageDraw.Draw(panel).rounded_rectangle(
-            ((W - wmax) / 2, cy0 - gap / 2 - 25, (W + wmax) / 2, cy0 - gap / 2 - 25 + ph),
-            radius=34, fill=(10, 20, 35, 150))
-        img.alpha_composite(panel)
-    for k, line in enumerate(spec["lines"]):
-        img = draw_line(img, line, spec["size"], cy0 + k * gap)
+    size = spec.get("size", SIZE)
+    bg = (255, 255, 255, 240) if spec.get("light") else BLUE + (255,)
+    fg = NAVY if spec.get("light") else (255, 255, 255)
+    hs = [pill_line(Image.new("RGBA", (W, H)), l, size, 0, 0, bg, fg)[0] for l in spec["lines"]]
+    gap = 12
+    y = BOTTOM - sum(hs) - gap * (len(hs) - 1)
+    for l, h in zip(spec["lines"], hs):
+        _, w = pill_line(img, l, size, LEFT, y, bg, fg)
+        assert LEFT + w <= 888, (l, w)
+        y += h + gap
     p = os.path.join(WORK, f"text{ti}.png")
     img.save(p)
     overlays.append((p, *spans[ti]))
@@ -145,17 +180,18 @@ for ti, spec in enumerate(TEXTS):
 cmd = ["ffmpeg", "-v", "error", "-y", "-i", raw]
 for p, a, b in overlays:
     cmd += ["-loop", "1", "-t", f"{TOTAL}", "-i", p]
-cmd += ["-ss", f"{MUSIC}", "-t", f"{TOTAL}", "-i", MUSIC_SRC]
+cmd += ["-ss", f"{MUSIC}", "-i", MUSIC_SRC, "-ss", "26", "-t", "12", "-i", MUSIC_SRC]
 fc, last = [], "0:v"
 for k, (p, a, b) in enumerate(overlays):
     a0 = a + 0.1
     b0 = b - 0.05 if b < TOTAL - 0.1 else TOTAL
     fc.append(f"[{k + 1}:v]format=rgba,fade=t=in:st={a0:.2f}:d=0.3:alpha=1,"
               f"fade=t=out:st={b0 - 0.25:.2f}:d=0.25:alpha=1[o{k}]")
-    fc.append(f"[{last}][o{k}]overlay=0:0:enable='between(t,{a0:.2f},{b0:.2f})'[v{k}]")
+    fc.append(f"[{last}][o{k}]overlay=x=0:y='24*max(0,1-(t-{a0:.2f})/0.3)':enable='between(t,{a0:.2f},{b0:.2f})'[v{k}]")
     last = f"v{k}"
 m = len(overlays) + 1
-fc.append(f"[{m}:a]afade=t=in:d=0.3,afade=t=out:st={TOTAL - 1.5:.2f}:d=1.5,"
+fc.append(f"[{m}:a]atrim=end=35.3[ma];[{m + 1}:a]asetpts=PTS-STARTPTS[mb];[ma][mb]acrossfade=d=2[mus]")
+fc.append(f"[mus]afade=t=in:d=0.3,afade=t=out:st={TOTAL - 1.5:.2f}:d=1.5,"
           f"loudnorm=I=-14:TP=-1.5:LRA=11[a]")
 cmd += ["-filter_complex", ";".join(fc), "-map", f"[{last}]", "-map", "[a]", "-r", str(FPS),
         "-c:v", "libx264", "-preset", "slow", "-crf", "19", "-pix_fmt", "yuv420p",
