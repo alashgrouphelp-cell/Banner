@@ -1,13 +1,14 @@
 """python montage.py a.mkv(new video) b.mkv(previous factory video) out.mkv : edit with split screens and whip transitions"""
 import sys,subprocess as sp,cv2,numpy as np
 A,B,O=sys.argv[1:4]; W,H,F=1080,1920,30; T=30.6; caps={}
-def src(key,path,t):                       # sequential reader, one per use
-    c=caps.get(key)
-    if c is None: c=caps[key]=[cv2.VideoCapture(path),-1,None]; c[0].set(cv2.CAP_PROP_POS_FRAMES,int(t*F)); c[1]=int(t*F)-1
-    n=int(round(t*F))
+def src(key,path,t):                       # sequential reader (ffmpeg, exact bt709 colours), one per use
+    n=int(round(t*F)); c=caps.get(key)
+    if c is None:
+        p=sp.Popen(['ffmpeg','-v','error','-threads','1','-ss',f'{max(0,(n-.5)/F):.4f}','-i',path,'-vf','scale=in_color_matrix=bt709,format=bgr24','-f','rawvideo','-'],stdout=sp.PIPE)
+        c=caps[key]=[p,n-1,None]
     while c[1]<n:
-        ok,f=c[0].read(); c[1]+=1
-        if ok: c[2]=f
+        b=c[0].stdout.read(W*H*3); c[1]+=1
+        if len(b)==W*H*3: c[2]=np.frombuffer(b,np.uint8).reshape(H,W,3)
     return c[2]
 eo=lambda x:1-(1-min(1,max(0,x)))**3
 def zoom(f,z,cy=.5):
@@ -43,4 +44,4 @@ def whip(f,t):                              # directional blur + slide around ea
     return f
 w=sp.Popen(f'ffmpeg -v error -y -f rawvideo -pix_fmt bgr24 -s {W}x{H} -r {F} -i - -vf scale=out_color_matrix=bt709:out_range=tv,format=yuv420p -c:v libx264 -preset ultrafast -crf 10 -colorspace bt709 -color_primaries bt709 -color_trc bt709 {O}'.split(),stdin=sp.PIPE)
 for n in range(int(T*F)): w.stdin.write(np.ascontiguousarray(whip(frame(n/F),n/F)).tobytes())
-w.stdin.close(); sys.exit(w.wait())
+w.stdin.close(); r=w.wait(); [c[0].kill() for c in caps.values()]; sys.exit(r)
