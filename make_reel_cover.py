@@ -42,15 +42,31 @@ pill_f = ImageFont.truetype(f"{FONTS}/M700.ttf", 44)
 boxes = []
 
 
+SQUEEZE = float(os.environ.get("COVER_SQUEEZE", "1"))  # <1 narrows the headline to fit a bigger size
+
+
 def shadow_text(xy, text, font):
-    layer = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    global img
+    LW = W * 2  # wide canvas so a long line is not clipped before squeezing
+    layer = Image.new("RGBA", (LW, H), (0, 0, 0, 0))
     glow = (255, 255, 255, 200) if DARK else (0, 0, 0, 160)
     ImageDraw.Draw(layer).text((xy[0] + 3, xy[1] + 6), text, font=font, fill=glow)
     layer = layer.filter(ImageFilter.GaussianBlur(9))
-    img.paste(layer, (0, 0), layer)
-    d = ImageDraw.Draw(img)
+    d = ImageDraw.Draw(layer)
     d.text(xy, text, font=font, fill=(14, 42, 71) if DARK else "white")
-    boxes.append(d.textbbox(xy, text, font=font))
+    b = d.textbbox(xy, text, font=font)
+    if SQUEEZE != 1:
+        nw = round(LW * SQUEEZE)
+        squeezed = layer.resize((nw, H), Image.LANCZOS)
+        layer = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+        off = round(xy[0] - xy[0] * SQUEEZE)
+        layer.paste(squeezed, (off, 0))
+        b = (b[0], b[1], round(off + b[2] * SQUEEZE), b[3])
+    layer = layer.crop((0, 0, W, H))
+    base = img.convert("RGBA")
+    base.alpha_composite(layer)
+    img = base.convert("RGB")
+    boxes.append(b)
 
 
 y = Y0
