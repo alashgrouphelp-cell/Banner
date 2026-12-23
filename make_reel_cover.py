@@ -17,7 +17,7 @@ BLUE = (59, 151, 241)
 LINES = os.environ.get("COVER_LINES", "ТҮТІЛГЕН|ПАЛЬТО").split("|")
 LABEL = os.environ.get("COVER_LABEL", "ЖАҢА КҮЙІНЕ КЕЛДІ")
 SIZE = int(os.environ.get("COVER_SIZE", "118"))
-LX, Y0 = 100, int(os.environ.get("COVER_Y0", "1140"))
+LX, Y0 = int(os.environ.get("COVER_LX", "100")), int(os.environ.get("COVER_Y0", "1140"))
 
 img = Image.open(SRC).convert("RGB").resize((W, H), Image.LANCZOS)
 # natural colour, slight lift like the reel
@@ -27,6 +27,12 @@ grad = Image.new("L", (1, H), 0)
 for y in range(H):
     t = max(0.0, (y - 900) / (H - 900))
     grad.putpixel((0, y), int(220 * min(1.0, t * 1.4) ** 1.2))
+TOP = os.environ.get("COVER_TOP") == "1"   # dark gradient from the top instead of the bottom
+if TOP:
+    grad = Image.new("L", (1, H), 0)
+    for y in range(H):
+        t = max(0.0, 1 - y / 760)
+        grad.putpixel((0, y), int(225 * min(1.0, t * 1.3) ** 1.2))
 DARK = os.environ.get("COVER_DARK") == "1"   # navy text on a light background, no gradient
 if not DARK:
     img = Image.composite(Image.new("RGB", (W, H), (8, 18, 30)), img, grad.resize((W, H)))
@@ -53,14 +59,15 @@ for ln in LINES:
     y += int(SIZE * 1.085)
 
 d = ImageDraw.Draw(img)
-bx = d.textbbox((0, 0), LABEL, font=pill_f)
+bx = d.textbbox((0, 0), LABEL or " ", font=pill_f)
 tw, th = bx[2] - bx[0], bx[3] - bx[1]
 px, py = 32, 20
 top = y + 24
 box = (LX, top, LX + tw + 2 * px, top + th + 2 * py)
-d.rounded_rectangle(box, radius=18, fill=BLUE)
-d.text((LX + px - bx[0], top + py - bx[1]), LABEL, font=pill_f, fill="white")
-boxes.append(box)
+if LABEL:
+    d.rounded_rectangle(box, radius=18, fill=BLUE)
+    d.text((LX + px - bx[0], top + py - bx[1]), LABEL, font=pill_f, fill="white")
+    boxes.append(box)
 
 if MASK:
     m = Image.open(MASK).convert("L").resize((W, H), Image.NEAREST)
