@@ -72,7 +72,7 @@ def shadow_text(xy, text, font):
 y = Y0
 for ln in LINES:
     shadow_text((LX, y), ln, big)
-    y += int(SIZE * 1.085)
+    y += int(SIZE * float(os.environ.get("COVER_STEP", "1.085")))
 
 d = ImageDraw.Draw(img)
 bx = d.textbbox((0, 0), LABEL or " ", font=pill_f)
@@ -84,6 +84,19 @@ if LABEL:
     d.rounded_rectangle(box, radius=18, fill=BLUE)
     d.text((LX + px - bx[0], top + py - bx[1]), LABEL, font=pill_f, fill="white")
     boxes.append(box)
+
+# optional blue rounded frame around one word of the first line, e.g. COVER_FRAME_WORD=ПАЛЬТОҢЫЗ
+FW = os.environ.get("COVER_FRAME_WORD")
+if FW and FW in LINES[0]:
+    pre = LINES[0][:LINES[0].index(FW)]
+    x0 = LX + big.getlength(pre) * SQUEEZE
+    x1 = LX + big.getlength(pre + FW) * SQUEEZE
+    b0 = boxes[0]
+    pad = int(SIZE * 0.2)
+    fr = (round(x0 - pad), b0[1] - pad, round(x1 + pad), b0[3] + pad)
+    d = ImageDraw.Draw(img)
+    d.rounded_rectangle(fr, radius=int(SIZE * 0.28), outline=BLUE, width=max(5, SIZE // 12))
+    boxes.append(fr)
 
 if MASK:
     m = Image.open(MASK).convert("L").resize((W, H), Image.NEAREST)
