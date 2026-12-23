@@ -1,0 +1,20 @@
+<!DOCTYPE html><html lang="kk"><meta charset="utf-8"><style>
+@font-face{font-family:F;src:url(../plita_banner/font.ttf);font-weight:100 900}
+*{box-sizing:border-box;margin:0}
+body{width:1080px;height:1920px;position:relative;overflow:hidden;font-family:F;color:#fff;background:linear-gradient(180deg,rgba(24,35,80,.95) 0,rgba(24,35,80,.94) 420px,rgba(24,35,80,.8) 560px,rgba(24,35,80,0) 780px,rgba(24,35,80,0) 1200px,rgba(24,35,80,.45) 1560px,rgba(24,35,80,.7) 1920px)}
+.a{position:absolute;left:70px;right:70px}
+.pill{display:inline-block;background:#3a4d8c;border:2px solid #8fa0d6;border-radius:14px;line-height:1;font-size:34px;font-weight:600;padding:17px 26px}
+h1{font-weight:800;font-size:70px;line-height:1.12;letter-spacing:-1px;margin-top:28px;white-space:nowrap}
+.logo{position:absolute;top:176px;right:70px;width:170px;height:170px;border-radius:50%;border:5px solid #fff;background:#fff}
+.card{top:1276px;background:#fff;border-radius:20px;color:#1c2a5e;padding:26px 30px 28px;font-size:36px;font-weight:700;line-height:1.2;text-align:center}
+.m{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:18px 0}
+.m b{background:#3a4d8c;color:#fff;border-radius:14px;font-size:46px;font-weight:800;line-height:1;padding:22px 0;white-space:nowrap}
+</style>
+<img class="logo" src="../plita_banner/logo.png">
+<div class="a" style="top:214px"><div class="pill">First Concrete Company</div><h1>СІЗГЕ ҚАЖЕТТІ<br>СВ ТІРЕКТЕРІН ТІКЕЛЕЙ<br>ӨНДІРУШІДЕН АЛЫҢЫЗ</h1></div>
+<div class="a card" id="card">Біздің ассортиментте<div class="m"><b>СВ 85</b><b>СВ 95</b><b>СВ 105</b><b>СВ 110</b></div>сериялы темірбетон тіректер бар</div>
+<script>
+const e=(t,s,d)=>{const x=Math.min(1,Math.max(0,(t-s)/d));return 1-(1-x)**3}
+function at(t){const c=e(t,.5,.5);card.style.opacity=c;card.style.transform=`translateY(${(1-c)*70}px)`;
+document.querySelectorAll('.m b').forEach((b,i)=>{const p=e(t,.9+i*.18,.35);b.style.opacity=p;b.style.transform=`scale(${.7+.3*p})`})}
+at(9)</script></html>
