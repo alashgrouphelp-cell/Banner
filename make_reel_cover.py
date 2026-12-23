@@ -38,7 +38,7 @@ DARK = os.environ.get("COVER_DARK") == "1"   # navy text on a light background, 
 if not DARK:
     img = Image.composite(Image.new("RGB", (W, H), (8, 18, 30)), img, grad.resize((W, H)))
 
-big = ImageFont.truetype(f"{FONTS}/M800.ttf", SIZE)
+big = ImageFont.truetype(f"{FONTS}/" + os.environ.get("COVER_FONT", "M800.ttf"), SIZE)
 pill_f = ImageFont.truetype(f"{FONTS}/M700.ttf", 44)
 boxes = []
 
