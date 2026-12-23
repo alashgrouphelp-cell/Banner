@@ -27,7 +27,9 @@ grad = Image.new("L", (1, H), 0)
 for y in range(H):
     t = max(0.0, (y - 900) / (H - 900))
     grad.putpixel((0, y), int(220 * min(1.0, t * 1.4) ** 1.2))
-img = Image.composite(Image.new("RGB", (W, H), (8, 18, 30)), img, grad.resize((W, H)))
+DARK = os.environ.get("COVER_DARK") == "1"   # navy text on a light background, no gradient
+if not DARK:
+    img = Image.composite(Image.new("RGB", (W, H), (8, 18, 30)), img, grad.resize((W, H)))
 
 big = ImageFont.truetype(f"{FONTS}/M800.ttf", SIZE)
 pill_f = ImageFont.truetype(f"{FONTS}/M700.ttf", 44)
@@ -36,11 +38,12 @@ boxes = []
 
 def shadow_text(xy, text, font):
     layer = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-    ImageDraw.Draw(layer).text((xy[0] + 3, xy[1] + 6), text, font=font, fill=(0, 0, 0, 160))
+    glow = (255, 255, 255, 200) if DARK else (0, 0, 0, 160)
+    ImageDraw.Draw(layer).text((xy[0] + 3, xy[1] + 6), text, font=font, fill=glow)
     layer = layer.filter(ImageFilter.GaussianBlur(9))
     img.paste(layer, (0, 0), layer)
     d = ImageDraw.Draw(img)
-    d.text(xy, text, font=font, fill="white")
+    d.text(xy, text, font=font, fill=(14, 42, 71) if DARK else "white")
     boxes.append(d.textbbox(xy, text, font=font))
 
 
