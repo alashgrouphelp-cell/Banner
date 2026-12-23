@@ -65,7 +65,7 @@ boxes.append(box)
 if MASK:
     m = Image.open(MASK).convert("L").resize((W, H), Image.NEAREST)
     for b in boxes:
-        ok = all(m.getpixel((x, yy)) > 245 for x in (b[0], b[2]) for yy in (b[1], b[3]))
+        ok = b[2] < W and b[3] < H and all(m.getpixel((x, yy)) > 245 for x in (b[0], b[2]) for yy in (b[1], b[3]))
         print("box", b, "OK" if ok else "OUTSIDE SAFE ZONE")
 
 img.save(OUT)
