@@ -25,8 +25,9 @@ img = Image.eval(img, lambda v: min(255, int((v - 128) * 1.05 + 128)))
 
 grad = Image.new("L", (1, H), 0)
 for y in range(H):
-    t = max(0.0, (y - 900) / (H - 900))
-    grad.putpixel((0, y), int(220 * min(1.0, t * 1.4) ** 1.2))
+    g0 = int(os.environ.get("COVER_GRAD_START", "900"))
+    t = max(0.0, (y - g0) / (H - g0))
+    grad.putpixel((0, y), int(220 * min(1.0, t * float(os.environ.get("COVER_GRAD_GAIN", "1.4"))) ** 1.2))
 TOP = os.environ.get("COVER_TOP") == "1"   # dark gradient from the top instead of the bottom
 if TOP:
     grad = Image.new("L", (1, H), 0)
