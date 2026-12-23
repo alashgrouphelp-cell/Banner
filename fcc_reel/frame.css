@@ -2,7 +2,7 @@
 *{box-sizing:border-box;margin:0}
 .fr{width:1080px;height:1920px;position:relative;overflow:hidden;font-family:F;color:#fff;background-size:100% 100%}
 .fr:before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(12,17,40,.3) 0,rgba(12,17,40,0) 520px,rgba(12,17,40,0) 960px,rgba(12,17,40,.32) 1190px,rgba(12,17,40,.3) 1920px)}
-.cap{position:absolute;left:90px;right:90px;top:1190px;transform:translateY(-50%);text-align:center;font-size:62px;font-weight:800;line-height:1.16;letter-spacing:-.5px;text-shadow:0 3px 10px rgba(10,16,45,.75),0 0 34px rgba(10,16,45,.6)}
+.cap{position:absolute;left:90px;right:90px;top:1190px;transform:translateY(-50%);text-align:center;font-size:74px;font-weight:800;line-height:1.1;letter-spacing:-.5px;text-shadow:0 3px 10px rgba(10,16,45,.75),0 0 34px rgba(10,16,45,.6)}
 .cap i{font-style:normal;opacity:.6}
 .card{position:absolute;left:70px;width:max-content;max-width:940px;top:230px;background:#fff;border-radius:22px;color:#1c2a5e;padding:24px 34px 24px 24px;display:flex;gap:30px;align-items:center;font-size:42px;font-weight:700;line-height:1.18}
 .card b{flex:none;background:#3a4d8c;color:#fff;border-radius:15px;font-size:92px;font-weight:800;line-height:1;padding:30px 32px;letter-spacing:-1px;white-space:nowrap}
