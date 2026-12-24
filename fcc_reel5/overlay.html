@@ -1,0 +1,43 @@
+<!DOCTYPE html><html lang="kk"><meta charset="utf-8"><style>
+@font-face{font-family:F;src:url(../plita_banner/font.ttf);font-weight:100 900}
+*{box-sizing:border-box;margin:0}
+body{width:1080px;height:1920px;overflow:hidden;position:relative;font-family:F;color:#fff}
+body>*{position:absolute}
+#sh{inset:0;background:radial-gradient(120% 75% at 50% 50%,rgba(6,12,26,0) 55%,rgba(6,12,26,.38) 100%)}
+#cap{left:40px;right:40px;top:1060px;transform:translateY(-50%);text-align:center;font-size:82px;font-weight:800;line-height:1.1;text-transform:uppercase;letter-spacing:.5px;text-shadow:0 4px 14px rgba(8,14,30,.7),0 0 34px rgba(8,14,30,.45)}
+#cap b{display:block;width:150px;height:150px;line-height:142px;margin:0 auto 26px;border:7px solid #fff;border-radius:50%;font-size:88px;font-weight:800;background:rgba(47,85,212,.88);text-shadow:none}
+#cap.big{font-size:230px;letter-spacing:0}
+.lab{left:50%;white-space:nowrap;background:#fff;color:#1c2a5e;border-radius:16px;font-size:50px;font-weight:800;padding:18px 32px;line-height:1.1}
+#stamp{left:50%;top:560px;width:560px;height:560px;margin-left:-280px;border:14px solid #fff;border-radius:50%;background:rgba(47,85,212,.9);display:flex;flex-direction:column;justify-content:center;text-align:center;font-weight:900;font-size:150px;line-height:1}
+#stamp:before{content:"";position:absolute;inset:16px;border:5px solid #fff;border-radius:50%}#stamp small{font-size:46px;font-weight:700;line-height:1.2;margin-top:14px}
+.li{left:70px;height:92px;background:#fff;color:#1c2a5e;border-radius:16px;font-size:44px;font-weight:800;display:flex;align-items:center;gap:20px;padding:0 32px 0 20px}
+.li svg{width:56px}
+#wa{left:70px;top:1400px;background:#fff;border-radius:20px;color:#1c2a5e;display:flex;align-items:center;gap:26px;padding:22px 36px 22px 24px;font-size:68px;font-weight:800;line-height:1.1;white-space:nowrap}
+#wa svg,#end svg{width:96px;height:96px}
+#end{inset:0;background:linear-gradient(180deg,#22326f,#141d45);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding-bottom:130px}
+#end img{width:400px;height:400px;border-radius:50%;border:10px solid #fff;background:#fff}
+#end h1{font-size:74px;font-weight:800;line-height:1.1;margin:52px 0 20px;letter-spacing:-1px}#end p{font-size:42px;font-weight:600;line-height:1.3}
+#end div{margin-top:60px;background:#fff;color:#1c2a5e;border-radius:22px;display:flex;align-items:center;gap:26px;padding:26px 42px 26px 28px;font-size:72px;font-weight:800;white-space:nowrap;line-height:1.1}
+</style><div id="sh"></div><div id="cap"></div>
+<div id="wa">+7 700 408 55 55</div>
+<div id="end"><img src="../plita_banner/logo.png"><h1>First Concrete<br>Company</h1><p>Темірбетон өнімдері тікелей зауыттан</p><div>+7 700 408 55 55</div></div>
+<script>
+const WA='<svg viewBox="0 0 24 24"><path fill="#25d366" d="M12 1.5A10.4 10.4 0 0 0 3 17.1L1.6 22.4 7 21A10.4 10.4 0 1 0 12 1.5z"/><path fill="#fff" transform="translate(5.1 5.1) scale(.57)" d="M6.6 10.8a15 15 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1z"/></svg>';
+const OK='<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="12" fill="#2f55d4"/><path d="M7 12.4l3.4 3.4L17 9" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+wa.insertAdjacentHTML('afterbegin',WA);end.querySelector('div').insertAdjacentHTML('afterbegin',WA);
+// captions: start word, one at a time ("_" = space inside a caption)
+const T=`.12 Жабын .9 плитасы 1.7 қалай 2.35 жасалады? 3.6 ! 3.7 1#Бетон_құю 6.36 2#Тегістеу 9.56 3#Көтеру 13.24 4#Дайын_өнім 14.6 !`;
+const k=T.trim().split(/\s+/),G=[];for(let i=0;i<k.length;i+=2)G.push([+k[i],k[i+1].replace(/_/g,' ')]);
+const cl=x=>Math.min(1,Math.max(0,x)),eo=x=>1-(1-cl(x))**3,back=x=>{x=cl(x)-1;return 1+2.7*x**3+1.7*x*x};
+const show=(e,o,t='')=>{e.style.visibility=o>0?'visible':'hidden';e.style.opacity=o;e.style.transform=t};
+const html=s=>s.includes('#')?`<b>${s[0]}</b>${s.slice(2)}`:s;let last=-2;
+function at(t){
+ let i=-1;G.forEach((g,n)=>{if(t>=g[0]-.03)i=n});
+ if(i>=0&&G[i][1]=='!')i=-1;
+ if(last!=i){cap.innerHTML=i<0?'':html(G[i][1]);cap.style.top=i>=0&&G[i][1].includes('#')?'1400px':'1060px';last=i}
+ if(i>=0){const p=eo((t-G[i][0]+.05)/.13);cap.style.transform=`translateY(-50%) scale(${1.22-.22*p})`}
+ const w=eo((t-99)/.3);show(wa,w*0,`translateY(${(1-w)*60}px)`);
+ const e=eo((t-14.64)/.2);show(end,e*.995);const n=back((t-14.64)/.42);end.querySelector('img').style.transform=`scale(${.5+.5*n})`;
+}
+const overflow=()=>G.map(g=>{cap.className=g[1]=='ГОСТ'?'big':'';cap.innerHTML=`<span>${html(g[1])}</span>`;return[g[1],cap.firstChild.offsetWidth,cap.offsetHeight]}).filter(x=>x[0]!='!').filter(x=>x[1]>960||x[0]!='ГОСТ'&&x[2]>330);
+</script></html>
