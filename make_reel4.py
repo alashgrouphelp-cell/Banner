@@ -142,11 +142,33 @@ def pos_y(t):
     return 500 if t < 31.68 else 450   # above her head, outdoor (punched in after 31.68)
 
 
+# keep every caption short: split groups into chunks of at most ~18 characters / 3 words,
+# timing shared out by length
+MAXC = 18
+chunks = []
 for text, a, b in GROUPS:
+    ws = text.split()
+    parts, cur = [], []
+    for w in ws:
+        trial = " ".join(cur + [w]).replace("*", "")
+        if cur and (len(trial) > MAXC or len(cur) >= 3):
+            parts.append(cur)
+            cur = [w]
+        else:
+            cur.append(w)
+    parts.append(cur)
+    lens = [len(" ".join(p).replace("*", "")) + 1 for p in parts]
+    t = a
+    for p_, ln in zip(parts, lens):
+        d = (b - a) * ln / sum(lens)
+        chunks.append((" ".join(p_), t, t + d))
+        t += d
+
+for text, a, b in chunks:
     words = []
     for w in text.split():
         if w.startswith("*") and w.endswith("*"):
-            words.append(f"{{\\1c{BLUE}}}{w[1:-1]}{{\\1c&HFFFFFF&}}")
+            words.append(f"{{\\1c&H00FFB45A&}}{w[1:-1]}{{\\1c&HFFFFFF&}}")
         else:
             words.append(w)
     y = pos_y((a + b) / 2)
@@ -167,7 +189,7 @@ ScaledBorderAndShadow: yes
 Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
 Style: Big,KOsw,150,&H00FFFFFF&,&H00FFFFFF&,&H00000000&,&HB4000000&,0,0,0,0,100,100,0,0,1,0,2,5,0,0,0,1
 Style: Script,KAnd,128,{BLUE},{BLUE},&H00FFFFFF&,&HB4000000&,0,0,0,0,100,100,0,0,1,2.5,0,5,0,0,0,1
-Style: Cap,KInterSB,58,&H00FFFFFF&,&H00FFFFFF&,&H00000000&,&HC8000000&,0,0,0,0,100,100,-0.5,0,1,0,1.5,5,0,0,0,1
+Style: Cap,KInterSB,58,&H00FFFFFF&,&H00FFFFFF&,&H00000000&,&H96000000&,0,0,0,0,100,100,-0.5,0,1,0,2,5,0,0,0,1
 Style: Phone,KInterSB,54,&H00472A0E&,&H00472A0E&,&H00FFFFFF&,&H00000000&,0,0,0,0,100,100,0,0,3,18,0,5,0,0,0,1
 
 [Events]
