@@ -56,7 +56,7 @@ for k, (f0, f1, talk, (zm, cy)) in enumerate(segs):
     if os.path.exists(out):
         continue
     base = (f"fps={FPS},trim=start_frame={f0}:end_frame={f1},setpts=PTS-STARTPTS,"
-            f"scale={W}:{H}:flags=lanczos,unsharp=5:5:0.6")
+            f"scale={W}:{H}:flags=lanczos")
     if talk:
         ch = round(H / zm / 2) * 2
         cw = round(W / zm / 2) * 2
@@ -66,9 +66,9 @@ for k, (f0, f1, talk, (zm, cy)) in enumerate(segs):
         z = f"1+0.06*on/{max(1, n - 1)}"
         vf = (base + f",scale=1620:2880,zoompan=z='{z}':x='iw/2-iw/zoom/2':y='ih/2-ih/zoom/2'"
               f":d=1:s={W}x{H}:fps={FPS},gblur=sigma=14:enable='lt(n,2)',gblur=sigma=6:enable='eq(n,2)'")
-    vf += ",eq=contrast=1.05:saturation=1.08:gamma=1.01,format=yuv420p"
+    vf += ",format=yuv420p"  # original colour and sharpness, untouched
     run(["ffmpeg", "-v", "error", "-y", "-i", SRC, "-an", "-vf", vf, "-r", str(FPS),
-         "-c:v", "libx264", "-preset", "fast", "-crf", "14", out])
+         "-c:v", "libx264", "-preset", "slow", "-crf", "12", out])
 
 lst = os.path.join(WORK, "list.txt")
 with open(lst, "w") as f:
@@ -138,7 +138,7 @@ def pos_y(t):
     if t < 7.3:
         return 452      # above her head, indoor
     if t < 29.2:
-        return 960      # centred on B-roll
+        return 1150     # B-roll: a little below the centre
     return 500 if t < 31.68 else 450   # above her head, outdoor (punched in after 31.68)
 
 
@@ -168,7 +168,7 @@ for text, a, b in chunks:
     words = []
     for w in text.split():
         if w.startswith("*") and w.endswith("*"):
-            words.append(f"{{\\1c&H00FFB45A&}}{w[1:-1]}{{\\1c&HFFFFFF&}}")
+            words.append(w[1:-1])  # all captions plain white
         else:
             words.append(w)
     y = pos_y((a + b) / 2)
@@ -307,7 +307,7 @@ write(mix_path, mix)
 
 run(["ffmpeg", "-v", "error", "-y", "-i", raw, "-i", mix_path,
      "-vf", f"ass={ass_path}:fontsdir={FONTS}", "-r", str(FPS),
-     "-c:v", "libx264", "-preset", "slow", "-crf", "19", "-pix_fmt", "yuv420p",
+     "-c:v", "libx264", "-preset", "slow", "-crf", "15", "-pix_fmt", "yuv420p",
      "-af", "loudnorm=I=-14:TP=-1.5:LRA=11", "-ar", "48000",
      "-c:a", "aac", "-b:a", "192k", "-shortest", "-movflags", "+faststart", OUT])
 print(f"done {OUT} {DUR:.2f}s")
