@@ -54,14 +54,17 @@ def popin(at, start):
     return pop % (t0, t0 + 1, t0, t0 + 130, t0 + 130, t0 + 220)
 
 
-ev.append(f"Dialogue: 3,{ts(0.02)},{ts(HK)},Script,,0,0,0,,{{\\an4\\pos({X},1060)\\frz4\\fad(120,80)}}Көп адамның пальтосы")
-ev.append(f"Dialogue: 2,{ts(1.14)},{ts(HK)},Big,,0,0,0,,{{\\an4\\pos({X},1185)\\fad(0,80)}}" + popin(1.14, 1.14) + "ДӘЛ "
+# same look as reel 4's hook (script + big condensed white + small line, centred), placed over
+# the coat so it never covers her face
+ev.append(f"Dialogue: 3,{ts(0.02)},{ts(HK)},Script,,0,0,0,,"
+          f"{{\\an5\\pos(530,1045)\\frz7\\fad(150,80)\\fscx80\\fscy80\\t(0,250,\\fscx100\\fscy100)}}Көп адамның пальтосы")
+ev.append(f"Dialogue: 2,{ts(1.14)},{ts(HK)},Big,,0,0,0,,{{\\an5\\pos(540,1150)\\fad(0,80)}}" + popin(1.14, 1.14) + "ДӘЛ "
           + popin(1.66, 1.14) + "ОСЫЛАЙ")
-ev.append(f"Dialogue: 2,{ts(2.10)},{ts(HK)},BigBox,,0,0,0,,{{\\an4\\pos({X + 16},1375)\\fad(0,80)}}" + popin(2.10, 2.10) + "ТҮТІЛІП,")
+ev.append(f"Dialogue: 2,{ts(2.10)},{ts(HK)},Big,,0,0,0,,{{\\an5\\pos(540,1300)\\fad(0,80)}}" + popin(2.10, 2.10) + "ТҮТІЛІП,")
 small = [("киюге", 2.54), ("жарамсыз", 3.08), ("болып", 3.64), ("қалады.", 3.90)]
 parts = [w if i == 0 else f"{{\\alpha&HFF&\\t({int((a - 2.54) * 1000)},{int((a - 2.54) * 1000) + 80},\\alpha&H00&)}}{w}"
          for i, (w, a) in enumerate(small)]
-ev.append(f"Dialogue: 2,{ts(2.54)},{ts(HK)},Cap,,0,0,0,,{{\\an4\\pos({X},1520)\\fad(60,80)}}" + " ".join(parts))
+ev.append(f"Dialogue: 2,{ts(2.54)},{ts(HK)},Small,,0,0,0,,{{\\an5\\pos(540,1425)\\fad(60,80)}}" + " ".join(parts))
 
 # ---------------------------------------------------------------- captions (short, white)
 CAPS = [
@@ -123,9 +126,10 @@ ScaledBorderAndShadow: yes
 
 [V4+ Styles]
 Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
-Style: Big,KOsw,178,&H00FFFFFF&,&H00FFFFFF&,&H00000000&,&HB4000000&,0,0,0,0,100,100,0,0,1,0,2,4,0,0,0,1
+Style: Big,KOsw,150,&H00FFFFFF&,&H00FFFFFF&,&H00000000&,&HB4000000&,0,0,0,0,100,100,0,0,1,0,2,5,0,0,0,1
 Style: BigBox,KOsw,170,&H00FFFFFF&,&H00FFFFFF&,{BLUE},&H00000000&,0,0,0,0,100,100,0,0,3,16,0,4,0,0,0,1
-Style: Script,KAnd,112,{BLUE},{BLUE},&H00FFFFFF&,&HB4000000&,0,0,0,0,100,100,0,0,1,2.5,0,4,0,0,0,1
+Style: Script,KAnd,128,{BLUE},{BLUE},&H00FFFFFF&,&HB4000000&,0,0,0,0,100,100,0,0,1,2.5,0,5,0,0,0,1
+Style: Small,KInterSB,52,&H00FFFFFF&,&H00FFFFFF&,&H00000000&,&H96000000&,0,0,0,0,100,100,-0.5,0,1,0,2,5,0,0,0,1
 Style: Cap,KInterSB,58,&H00FFFFFF&,&H00FFFFFF&,&H00000000&,&H96000000&,0,0,0,0,100,100,-0.5,0,1,0,2,5,0,0,0,1
 Style: Addr,KInterSB,52,&H00472A0E&,&H00472A0E&,&H00FFFFFF&,&H00000000&,0,0,0,0,100,100,0,0,3,18,0,5,0,0,0,1
 
