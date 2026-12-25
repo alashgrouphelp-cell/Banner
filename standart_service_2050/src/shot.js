@@ -1,0 +1,3 @@
+const {chromium}=require('playwright');const [,,mode,...a]=process.argv;
+(async()=>{const b=await chromium.launch({args:['--allow-file-access-from-files']});const one=async(list,dir)=>{const p=await b.newPage({viewport:{width:1080,height:1920}});p.on('pageerror',e=>console.log('ERR',e.message));await p.goto('file://'+__dirname+'/web/o.html');await p.evaluate(()=>window.ready);for(const [t,n] of list){await p.evaluate(t=>window.seek(t),t);await p.screenshot({path:dir+'/'+n+'.png',omitBackground:true})}};
+if(mode=='t')await one(a.map(t=>[+t,'t'+t]),'build');else{const N=1356,W=4;await Promise.all([...Array(W).keys()].map(w=>one([...Array(N).keys()].filter(i=>i%W==w).map(i=>[i/30,String(i).padStart(5,'0')]),'fr')))}await b.close()})();

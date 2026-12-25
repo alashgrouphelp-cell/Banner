@@ -1,0 +1,86 @@
+<!doctype html><meta charset=utf8><style>@font-face{font-family:M;font-weight:500;src:url(montserrat-cyrillic-500-normal.woff2);unicode-range:U+0400-04FF,U+2116}@font-face{font-family:M;font-weight:500;src:url(montserrat-latin-500-normal.woff2);unicode-range:U+0000-00FF,U+2000-206F}@font-face{font-family:M;font-weight:600;src:url(montserrat-cyrillic-600-normal.woff2);unicode-range:U+0400-04FF,U+2116}@font-face{font-family:M;font-weight:600;src:url(montserrat-latin-600-normal.woff2);unicode-range:U+0000-00FF,U+2000-206F}@font-face{font-family:M;font-weight:700;src:url(montserrat-cyrillic-700-normal.woff2);unicode-range:U+0400-04FF,U+2116}@font-face{font-family:M;font-weight:700;src:url(montserrat-latin-700-normal.woff2);unicode-range:U+0000-00FF,U+2000-206F}@font-face{font-family:M;font-weight:800;src:url(montserrat-cyrillic-800-normal.woff2);unicode-range:U+0400-04FF,U+2116}@font-face{font-family:M;font-weight:800;src:url(montserrat-latin-800-normal.woff2);unicode-range:U+0000-00FF,U+2000-206F}
+*{margin:0;box-sizing:border-box}body{width:1080px;height:1920px;overflow:hidden;background:transparent;font-family:M;color:#fff;position:relative}
+.a{position:absolute;opacity:0}.y{color:#FFD21F}
+.sub{left:90px;width:870px;top:1290px;text-align:center;font-weight:700;font-size:58px;line-height:1.22;text-shadow:0 1px 12px rgba(0,0,0,.35)}
+.sub span,.w{display:inline-block;white-space:pre}
+.big{left:90px;width:900px;text-align:center;font-weight:800;line-height:1.05;letter-spacing:-.01em;text-shadow:0 1px 16px rgba(0,0,0,.35)}
+svg{overflow:visible}.ln{fill:none;stroke:#fff;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}.ly{stroke:#FFD21F}
+#shade{left:0;top:0;width:1080px;height:1920px;background:linear-gradient(180deg,rgba(10,12,16,0) 42%,rgba(10,12,16,.66) 68%,rgba(10,12,16,.6) 100%)}
+#shadeT{left:0;top:0;width:1080px;height:760px;background:linear-gradient(180deg,rgba(10,12,16,.6),rgba(10,12,16,0))}
+.full{left:0;top:0;width:1080px;height:1920px;background:radial-gradient(90% 60% at 50% 42%,#23272F,#111318)}
+</style><body><div id=shade class=a></div><div id=shadeT class=a></div><div id=root></div><script src=map.js></script><script>
+const $=(h)=>{const d=document.createElement('div');d.innerHTML=h.trim();const e=d.firstChild;root.appendChild(e);return e};
+const cl=x=>Math.max(0,Math.min(1,x)),E=x=>1-Math.pow(1-cl(x),3),IO=x=>{x=cl(x);return x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2};
+const back=x=>{x=cl(x);const c=1.4;return 1+(c+1)*Math.pow(x-1,3)+c*Math.pow(x-1,2)};
+const env=(t,a,b,i=.3,o=.22)=>E((t-a)/i)*(1-E((t-b+o)/o));
+const st=(e,o,y=0,s=1,x=0)=>{e.style.opacity=o;e.style.transform=`translate(${x}px,${y}px) scale(${s})`};
+const draw=(e,p)=>{e.querySelectorAll('path,circle,line,rect,polyline').forEach(q=>{if(q.dataset.n)return;const L=q._l||(q._l=q.getTotalLength());q.style.strokeDasharray=L;q.style.strokeDashoffset=L*(1-cl(p))})};
+const F=[];
+// ---------- subtitles: [end, [[word,start,yellow]...]]
+const S=[
+[2.12,[['Внимание',.1],['строительным',.64],['компаниям!',1.3,1]]],
+[5.42,[['Заключите',4.58],['договор',4.92,1]]],
+[9.3,[['и',8.46],['получите',8.72]]],
+[15.36,[['ТОО',13.55],['«Стандарт Сервис»',13.68,1],['оказывает',14.69]]],
+[16.42,[['комплексные',15.37,1],['услуги',16.01]]],
+[18.95,[['по',16.45],['сопровождению',16.59],['строительных',17.45,1],['объектов:',18.11,1]]],
+[20.88,[['комплексное',19.1],['ПТО-сопровождение,',19.61,1]]],
+[22.12,[['подготовка',20.91,1],['и',21.61],['ведение',21.67,1]]],
+[24.1,[['исполнительной',22.17],['документации,',22.97]]],
+[25.22,[['сверка',24.2,1],['проектной',24.45]]],
+[26.75,[['и',25.11],['сметной',25.25],['документации,',25.65]]],
+[28.34,[['согласование',26.86,1],['с',27.47],['заказчиками,',27.61]]],
+[29.4,[['проектировщиком',28.37]]],
+[30.85,[['и',29.29],['техническим',29.43],['надзором,',30.11]]],
+[32.44,[['организационно-',30.96,1],['техническое',31.87,1]]],
+[34.0,[['сопровождение',32.45],['строительства.',33.23]]],
+[37.5,[['Не',36.29],['упустите',36.32],['выгодные',36.84]]],
+[38.85,[['новогодние',37.52,1],['предложения.',38.14]]],
+[39.92,[['Пишите',38.92],['в',39.38],['WhatsApp.',39.5,1]]]];
+S.forEach(([end,ws],i)=>{const e=$('<div class="a sub"></div>');const sp=ws.map(([w,s,y],k)=>{const q=document.createElement('span');q.textContent=w;if(y)q.className='y';e.appendChild(q);if(!w.endsWith('-'))e.appendChild(document.createTextNode(' '));else e.appendChild(document.createElement('br'));return[q,s]});
+ F.push(t=>{e.style.opacity=(t<ws[0][1]-.1||t>end)?0:1-E((t-end+.14)/.14);sp.forEach(([q,s])=>{const p=E((t-s+.08)/.26);q.style.opacity=p;q.style.transform=`translateY(${(1-p)*22}px)`})})});
+const words=(e,a,step)=>t=>e.querySelectorAll('.w').forEach((q,i)=>{const p=E((t-a[i])/(step||.4));q.style.opacity=p;q.style.transform=`translateY(${(1-p)*40}px)`});
+// ---------- 1 special offer
+{const s=$(`<svg class=a style="left:490px;top:960px" width=100 height=100 viewBox="0 0 100 100"><g class="ln ly">${[0,60,120].map(a=>`<path transform="rotate(${a} 50 50)" d="M50 6V94M38 16L50 28L62 16M38 84L50 72L62 84"/>`).join('')}</g></svg>`);
+const e=$('<div class="a big" style="top:1085px;font-size:84px"><div class="w">СПЕЦИАЛЬНОЕ</div><br><div class="w y" style="font-size:104px">НОВОГОДНЕЕ</div><br><div class="w">ПРЕДЛОЖЕНИЕ</div></div>');
+const l=$('<div class=a style="left:340px;top:1395px;width:400px;height:5px;background:#FFD21F"></div>');const W=words(e,[2.18,2.7,3.42]);
+F.push(t=>{const o=env(t,2.15,4.5);s.style.opacity=o;draw(s,(t-2.15)/.8);s.style.transform=`rotate(${(t-2.15)*14}deg)`;st(e,o);W(t);l.style.opacity=o;l.style.transform=`scaleX(${IO((t-3.5)/.6)})`})}
+// ---------- 2 date
+{const c=$(`<svg class=a style="left:485px;top:930px" width=110 height=110 viewBox="0 0 110 110"><g class=ln><rect x=8 y=18 width=94 height=84 rx=10 /><path d="M8 44H102M32 6V28M78 6V28"/><path class=ly d="M36 72L50 86L76 58"/></g></svg>`);
+const e=$('<div class="a big" style="top:1070px"><div class="w" style="font-size:84px">ДО </div><div class="w y" style="font-size:200px;line-height:.95">20</div><div class="w" style="font-size:84px"> ЯНВАРЯ</div><br><div class="w" style="font-size:96px"><span id=yr></span> ГОДА</div></div>');
+const l=$('<div class=a style="left:240px;top:1390px;width:600px;height:5px;background:#FFD21F"></div>');const W=words(e,[5.44,5.6,5.94,6.72]);
+F.push(t=>{const o=env(t,5.4,8.44);c.style.opacity=o;draw(c,(t-5.4)/.9);st(e,o);W(t);yr.textContent=Math.round(2020+7*E((t-6.72)/.7));l.style.opacity=o;l.style.transform=`scaleX(${IO((t-7)/.8)})`})}
+// ---------- 3 discount
+{const r=$(`<svg class=a style="left:300px;top:960px" width=480 height=480 viewBox="0 0 480 480"><circle data-n=1 cx=240 cy=240 r=222 fill="rgba(14,16,20,.42)" stroke="rgba(255,255,255,.22)" stroke-width=5 /><circle class="ln ly" style="stroke-width:9" transform="rotate(-90 240 240)" cx=240 cy=240 r=222 /></svg>`);
+const h=$('<div class="a big" style="top:1062px;font-size:58px">СКИДКА</div>'),n=$('<div class="a big y" style="top:1130px;font-size:176px"><span id=pc></span>%</div>');
+F.push(t=>{const o=env(t,9.3,10.85),k=back((t-9.3)/.5);st(r,o,0,.8+.2*k);draw(r,E((t-9.84)/.7));st(h,o*E((t-9.34)/.3),(1-E((t-9.34)/.35))*24);pc.textContent=Math.round(10*cl((t-9.84)/.52));const p=t>10.36?1+.1*Math.exp(-(t-10.36)*7)*Math.sin(cl((t-10.36)/.12)*1.57):1;st(n,o*E((t-9.75)/.2),0,(.7+.3*E((t-9.8)/.55))*p)})}
+// ---------- 4 three months
+{const e=$('<div class="a big" style="top:1010px;font-size:76px"><div class=w>НА ПЕРВЫЕ</div><br><div class="w y" style="font-size:210px;line-height:.98">3</div><div class=w style="font-size:104px"> МЕСЯЦА</div></div>');
+const b=$('<div class=a style="left:200px;top:1335px;width:680px;display:flex;gap:18px">'+[1,2,3].map(()=>'<div style="flex:1;height:14px;border-radius:7px;background:rgba(255,255,255,.28);overflow:hidden"><i style="display:block;height:100%;width:0;background:#FFD21F"></i></div>').join('')+'</div>');
+const s=$('<div class="a big" style="top:1375px;font-size:54px;font-weight:700">сопровождения</div>');const W=words(e,[10.75,11.5,11.82]);const I=b.querySelectorAll('i');
+F.push(t=>{const o=env(t,10.72,13.42);st(e,o);W(t);b.style.opacity=o*E((t-11.1)/.3);I.forEach((q,i)=>q.style.width=100*IO((t-11.25-i*.3)/.4)+'%');st(s,o*E((t-12.34)/.3),(1-E((t-12.34)/.3))*22)})}
+// ---------- 5 services
+const IC=['<path d="M20 30H100V84H20ZM8 98H112"/><path class=ly d="M38 66L52 52L64 62L84 44"/>','<path d="M30 10H74L94 30V110H30Z"/><path class=ly d="M46 54H78M46 72H78M46 90H66"/>','<path d="M14 16H66V104H14ZM54 16H106V104H66"/><path class=ly d="M26 60L36 70L54 48"/>','<circle cx=36 cy=38 r=16 /><circle cx=84 cy=38 r=16 /><path d="M10 96C10 64 62 64 62 96M58 96C58 64 110 64 110 96"/>','<path d="M36 112V12M20 112H52M12 26H108M36 12L92 26M36 12L14 26"/><path class=ly d="M88 26V62M76 62H100V80H76Z"/>'];
+[['ПТО-СОПРОВОЖДЕНИЕ',19,20.88],['ИСПОЛНИТЕЛЬНАЯ ДОКУМЕНТАЦИЯ',20.9,24.12],['ПРОЕКТ И СМЕТА',24.14,26.78],['СОГЛАСОВАНИЕ',26.8,30.88],['ОРГАНИЗАЦИЯ СТРОИТЕЛЬСТВА',30.9,34.0]].forEach(([n,a,b],i)=>{
+ const e=$(`<div class=a style="left:90px;top:300px;display:flex;align-items:center;gap:32px"><svg width=112 height=112 viewBox="0 0 120 120"><g class=ln style="stroke-width:5">${IC[i]}</g></svg><div><div class=y style="font-weight:800;font-size:40px">0${i+1}</div><div style="font-weight:700;font-size:38px;line-height:1.15;max-width:640px;letter-spacing:.02em">${n}</div></div></div>`);
+ F.push(t=>{const o=env(t,a,b,.3,.18);st(e,o,0,1,(1-E((t-a)/.45))*-36);draw(e,(t-a)/.8)})});
+{const b=$('<div class=a style="left:90px;top:446px;width:780px;display:flex;gap:12px">'+Array(5).fill('<div style="flex:1;height:5px;background:rgba(255,255,255,.3)"><i style="display:block;height:100%;background:#FFD21F"></i></div>').join('')+'</div>'),I=b.querySelectorAll('i'),A=[19,20.9,24.14,26.8,30.9,34];
+F.push(t=>{b.style.opacity=env(t,19,34.05);I.forEach((q,i)=>q.style.width=100*cl((t-A[i])/(A[i+1]-A[i]-.1))+'%')})}
+// ---------- 6 map
+{const m=$(`<div class="a full"><svg style="position:absolute;left:70px;top:640px" width=940 height=${MAP.h} viewBox="0 0 940 ${MAP.h}"><path id=mf data-n=1 d="${MAP.path}" fill="#FFD21F"/><path id=ml d="${MAP.path}" class="ln ly" style="stroke-width:3.5"/>${MAP.c.map(([n,x,y,L])=>`<g class=ct><circle data-n=1 cx=${x} cy=${y} r=9 fill="#fff"/><circle data-n=1 class=pu cx=${x} cy=${y} r=9 fill=none stroke="#fff" stroke-width=3 />${L?`<text x=${n=='Актау'||n=='Актобе'?x+22:x} y=${n=='Актау'?y+10:n=='Актобе'?y+36:y-24} text-anchor=${n=='Актау'||n=='Актобе'?'start':'middle'} font-size=28 font-weight=600 fill="#fff">${n}</text>`:''}</g>`).join('')}</svg></div>`);
+const e=$('<div class="a big" style="top:1290px;font-size:66px"><div class=w>РАБОТАЕМ</div><br><div class=w>ПО ВСЕМУ</div><br><div class="w y" style="font-size:100px">КАЗАХСТАНУ</div></div>');const W=words(e,[34.3,34.9,35.3]);const c=m.querySelectorAll('.ct');
+F.push(t=>{const o=E((t-33.98)/.28)*(1-E((t-35.98)/.25));m.style.opacity=o*.996;m.firstChild.style.transform=`scale(${.94+.05*E((t-34)/2.2)})`;draw({querySelectorAll:()=>[ml]},IO((t-34.05)/1));mf.style.opacity=.16*E((t-34.7)/.7);st(e,o);W(t);c.forEach((g,i)=>{const s=34.65+i*.09,p=back((t-s)/.3);g.style.opacity=cl((t-s)/.1);g.querySelector('circle').setAttribute('r',9*Math.max(0,p));const u=((t-s)%1.1)/1.1;const q=g.querySelector('.pu');q.setAttribute('r',9+26*Math.max(0,u));q.style.opacity=t>s?1-u:0})})}
+// ---------- 7 end card
+{const G=Array.from({length:11},(_,i)=>`<path d="M${i*108} 0V1920"/>`).join('')+Array.from({length:18},(_,i)=>`<path d="M0 ${i*108}H1080"/>`).join('');
+const m=$(`<div class="a full"><svg width=1080 height=1920 style="position:absolute;left:0;top:0;opacity:.05"><g stroke="#fff" stroke-width=1.5>${G}</g></svg><canvas id=sn width=1080 height=1920 style="position:absolute"></canvas></div>`);
+const T=(h,s)=>$(`<div class="a big" style="${s}">${h}</div>`);
+const a=T('СТАНДАРТ СЕРВИС <span class=y>2050</span>','top:420px;font-size:66px;left:60px;width:960px;letter-spacing:.01em'),l=$('<div class=a style="left:440px;top:530px;width:200px;height:5px;background:#FFD21F"></div>'),b=T('СКИДКА','top:640px;font-size:78px'),c=T('<span id=p2></span>%','top:715px;font-size:290px;color:#FFD21F;line-height:1'),d=T('До 20 января 2027 года','top:1035px;font-size:52px;font-weight:700'),e=T('Работаем по всему Казахстану','top:1110px;font-size:44px;font-weight:600');
+const w=$(`<div class=a style="left:120px;top:1255px;width:840px;height:150px;border-radius:75px;background:#FFD21F;color:#15171B;display:flex;align-items:center;justify-content:center;gap:26px;font-weight:800;font-size:43px"><svg id=wi width=84 height=84 viewBox="0 0 24 24"><circle cx=12 cy=12 r=13.4 fill="#25D366"/><path fill="#fff" transform="translate(3.4 3.4) scale(.717)" d="${WA}"/></svg><span>Напишите нам в WhatsApp</span></div>`);
+const R=Array.from({length:34},(_,i)=>[(i*397)%1080,(i*761)%1920,1.5+(i%4)*.9,40+(i%5)*16]);
+F.push(t=>{const o=E((t-39.92)/.35);m.style.opacity=o*.996;const s=(q,z,y=34)=>{const p=E((t-z)/.5);st(q,o*p,(1-p)*y)};s(a,40.15);l.style.opacity=o;l.style.transform=`scaleX(${IO((t-40.4)/.6)})`;s(b,40.35);const p=E((t-40.38)/.55);p2.textContent=Math.round(10*p);st(c,o*cl((t-40.36)/.2),0,(.8+.2*back((t-40.38)/.6))*(1+.012*(t-41)*(t>41)));s(d,41.1);s(e,41.45);
+const k=back((t-41.95)/.5);w.style.opacity=cl((t-41.95)/.2);const pu=t>42.7?.025*Math.pow(Math.sin((t-42.7)*Math.PI/.9),2):0;w.style.transform=`scale(${.85+.15*k+pu})`;wi.style.transform=`rotate(${t>42.6?10*Math.sin((t-42.6)*18)*Math.exp(-((t-42.6)%1.3)*4):0}deg)`;
+const g=sn.getContext('2d');g.clearRect(0,0,1080,1920);g.fillStyle='rgba(255,255,255,.32)';R.forEach(([x,y,r,v])=>{g.beginPath();g.arc(x+14*Math.sin(t*1.2+y),(y+v*(t-39))%1920,r,0,7);g.fill()})})}
+const sa=[[2.05,4.55],[5.35,13.45]];
+window.seek=t=>{shade.style.opacity=t<34.1?.75+.25*Math.max(env(t,4.45,5.6,.2,.2),env(t,13.3,34.3,.25,.2),...sa.map(([a,b])=>env(t,a,b))):.75;shadeT.style.opacity=env(t,18.9,34.05);F.forEach(f=>f(t))};
+window.ready=document.fonts.ready.then(()=>Promise.all([500,600,700,800].flatMap(w=>['Ж','A'].map(c=>document.fonts.load(w+' 40px M',c)))));
+</script>
