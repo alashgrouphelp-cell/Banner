@@ -100,17 +100,19 @@ def reveal(text, a, b, end, y, size=78):
 # ---------------------------------------------------------------- hook: centred stack like the reference
 # small line on top, huge condensed word(s), handwritten word tucked under the big word, small line below.
 # Over the coat, under her face.
-HK = 4.24
-cline([("Көп", 0.00), ("адамның", 0.22), ("пальтосы", 0.66)], HK, 1075, 64)
-ev.append(f"Dialogue: 3,{ts(1.14)},{ts(HK)},Big,,0,0,0,,{{\\an5\\pos(540,1200)\\fad(0,70)}}"
+HK = 2.52   # the hook holds three rows; "киюге жарамсыз болып қалады." follows as captions
+ev.append(f"Dialogue: 3,{ts(0.0)},{ts(HK)},Big,,0,0,0,,{{\\an5\\move(540,1082,540,1070,0,140)\\fs120\\c&HFFFFFF&\\fad(90,70)}}"
+          f"КӨП {{\\alpha&HFF&\\t(220,300,\\alpha&H00&)}}АДАМНЫҢ {{\\alpha&HFF&\\t(660,740,\\alpha&H00&)}}ПАЛЬТОСЫ")
+ev.append(f"Dialogue: 3,{ts(1.14)},{ts(HK)},Big,,0,0,0,,{{\\an5\\pos(540,1205)\\fad(0,70)}}"
           f"{{\\alpha&HFF&\\t(0,60,\\alpha&H00&)\\fscx70\\fscy70\\t(0,130,\\fscx104\\fscy104)\\t(130,220,\\fscx100\\fscy100)}}ДӘЛ "
           f"{{\\alpha&HFF&\\t(520,580,\\alpha&H00&)}}ОСЫЛАЙ")
 ev.append(f"Dialogue: 4,{ts(2.10)},{ts(HK)},Script,,0,0,0,,"
-          f"{{\\an5\\pos(650,1272)\\frz5\\alpha&HFF&\\t(0,90,\\alpha&H00&)\\fscx80\\fscy80\\t(0,180,\\fscx100\\fscy100)\\fad(0,70)}}түтіліп,")
-cline([("киюге", 2.54), ("жарамсыз", 3.08), ("болып", 3.64), ("қалады.", 3.90)], HK, 1400, 58)
+          f"{{\\an5\\pos(650,1277)\\frz5\\alpha&HFF&\\t(0,90,\\alpha&H00&)\\fscx80\\fscy80\\t(0,180,\\fscx100\\fscy100)\\fad(0,70)}}түтіліп,")
 
 # ---------------------------------------------------------------- captions
 L = [  # (words with start times, end, drop)
+    ([("киюге", 2.54), ("жарамсыз", 3.08)], 3.62, True),
+    ([("болып", 3.64), ("қалады.", 3.90)], 4.26, False),
     ([("*Kiimchistka", 4.28)], 5.14, False),
     ([("химиялық", 5.16), ("тазалау", 5.72)], 6.12, True),
     ([("орталығында", 6.14)], 6.76, False),
@@ -184,7 +186,7 @@ vf = f"gblur=sigma=12:enable='{blur}',ass={ass_path}:fontsdir={FONTS}"
 
 if SKETCH:
     from PIL import Image
-    times = [0.9, 1.9, 2.6, 3.95, 5.9, 10.5, 15.3, 28.9]
+    times = [0.9, 1.9, 2.4, 3.2, 4.1, 5.9, 10.5, 28.9]
     ims = []
     for i, t in enumerate(times):
         p = os.path.join(WORK, f"sk{i}.png")
@@ -246,10 +248,13 @@ def place(x, at, g):
     sfx[i:j] += (x[: j - i] * g).astype(np.float32)
 
 
-place(swish(), 0.0, 0.35)    # first words
-place(pop_s(), 1.14, 0.30)   # дәл осылай
-place(hit(), 2.10, 0.55)     # blue handwritten түтіліп
-place(ding(), 27.54, 0.25)   # address card
+# six sounds, on the key words only
+place(hit(), 1.14, 0.55)      # ДӘЛ ОСЫЛАЙ
+place(swish(), 2.10, 0.35)    # түтіліп (handwritten)
+place(pop_s(), 4.28, 0.30)    # Kiimchistka
+place(pop_s(1100), 9.80, 0.28)   # кәсіби үтікпен
+place(pop_s(1000), 23.62, 0.28)  # жеке күтім
+place(ding(), 27.54, 0.25)    # address card
 
 sfx_path = os.path.join(WORK, "sfx.wav")
 with wave.open(sfx_path, "w") as w:
