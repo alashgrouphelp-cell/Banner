@@ -14,44 +14,46 @@ from PIL import Image, ImageDraw, ImageFilter, ImageFont
 SRC, FONTS, OUT = sys.argv[1:4]
 SKETCH = sys.argv[sys.argv.index("--sketch") + 1] if "--sketch" in sys.argv else None
 W, H, FPS, DUR = 1080, 1920, 30, 26.05
-MARGIN = 90                       # nothing is drawn closer than this to the sides
-MAXW = W - 2 * MARGIN
 YELLOW, WHITE = (255, 214, 10), (255, 255, 255)
-TOP = 1130                        # top of the text block
-TOPS = {0.0: 300, 3.66: 300, 8.60: 300, 18.84: 1385}   # classroom shots: above every head
-HITS = [2.08, 3.66, 12.20, 15.24, 24.92]   # five key phrases get a whoosh + hit
+HITS = [2.08, 3.66, 12.20, 15.35, 24.92]   # five key phrases get a whoosh + hit
 
-# start, end, [(kind, appears at, text)], [(from, to, small words)]
+# Safe zone from the client's template (720x1280 scaled by 1.5): x 78-999, y 222-1194,
+# and below that down to 1542 only x 78-888. Every line has to sit inside it and clear of people.
+ZONE = [(78, 222, 999, 1194), (78, 222, 888, 1542)]
+FULL, RIGHT = (90, 990), (490, 994)      # RIGHT keeps off the portraits painted on the left of the wall
+
+# start, end, top, (left, right), [(kind, appears at, text)], [(from, to, small words)]
 BLOCKS = [
-    (0.00, 3.60, [("y", 1.18, "АҒЫЛШЫН ТІЛІ ЖӘНЕ"), ("w", 2.08, "ТЕРЕҢДЕТІЛГЕН МАТЕМАТИКА")],
+    (0.00, 3.60, 300, FULL, [("y", 1.18, "АҒЫЛШЫН ТІЛІ ЖӘНЕ"), ("w", 2.08, "ТЕРЕҢДЕТІЛГЕН МАТЕМАТИКА")],
      [(0.00, 3.60, "бірінші сыныптан бастап")]),
-    (3.66, 8.55, [("w", 3.66, "ЛИДЕР МЕКТЕБІНДЕ")],
+    (3.66, 8.55, 290, FULL, [("w", 3.66, "ЛИДЕР МЕКТЕБІНДЕ")],
      [(4.90, 5.50, "білім беру"), (5.50, 7.16, "«Білім-инновация» лицейлері"),
       (7.16, 8.55, "жүйесі бойынша жүргізіледі")]),
-    (8.60, 14.14, [("y", 9.42, "15-16 ОҚУШЫ"), ("w", 12.20, "НЕБӘРІ 10 ОҚУШЫ")],
+    (8.60, 14.14, 300, FULL, [("y", 9.42, "15-16 ОҚУШЫ"), ("w", 12.20, "НЕБӘРІ 10 ОҚУШЫ")],
      [(8.60, 10.90, "әр сыныпта"), (10.90, 13.50, "ал бастауыш сыныптарда"), (13.50, 14.14, "білім алады")]),
-    (14.18, 17.24, [("w", 15.24, "ЖЕКЕ КӨҢІЛ БӨЛУГЕ")],
-     [(14.18, 16.34, "бұл әр балаға"), (16.34, 17.24, "мүмкіндік береді")]),
-    (17.26, 18.84, [("y", 17.26, "ҮШ МЕЗГІЛ"), ("w", 18.20, "ТАМАҚТАНУ")], []),
-    (18.84, 21.42, [],
-     [(18.84, 20.06, "қосымша үйірмелер және"), (20.06, 21.42, "тасымалдау қызметі бар")]),
-    (21.48, 26.05, [("y", 24.02, "ДӘЛ ҚАЗІР БІЗГЕ"), ("w", 24.92, "ХАБАРЛАСЫҢЫЗ")],
-     [(21.48, 22.76, "балаңыздың сапалы"), (22.76, 26.05, "білім алғанын қаласаңыз")]),
+    (14.18, 15.35, 400, FULL, [], [(14.18, 15.35, "бұл әр балаға")]),
+    (15.35, 17.24, 300, RIGHT, [("w", 15.35, "ЖЕКЕ КӨҢІЛ"), ("w", 15.75, "БӨЛУГЕ")],
+     [(16.34, 17.24, "мүмкіндік береді")]),
+    (17.26, 18.84, 300, FULL, [("y", 17.26, "ҮШ МЕЗГІЛ"), ("w", 18.20, "ТАМАҚТАНУ")], []),
+    (18.84, 20.23, 500, FULL, [], [(18.84, 20.23, "қосымша үйірмелер және")]),
+    (20.23, 21.42, 194, RIGHT, [], [(20.23, 20.76, "тасымалдау"), (20.76, 21.42, "қызметі бар")]),
+    (21.48, 26.05, 230, (455, 994), [("y", 24.02, "ДӘЛ ҚАЗІР БІЗГЕ"), ("w", 24.92, "ХАБАРЛАСЫҢЫЗ")],
+     [(21.48, 22.76, "балаңыздың сапалы"), (22.76, 23.38, "білім алғанын"), (23.38, 24.02, "қаласаңыз")]),
 ]
-# SchoolWide / SchoolTight are static cuts of Roboto Flex (it has the Kazakh letters):
-# wght 1000, wdth 151 opsz 60 and wght 760, wdth 25 opsz 144
+# the two boys fill this shot: slide the picture down so the words fit on the wall above them
+SHIFT = (20.22, 21.70, 100)
 FACE = {"y": ("SchoolWide.ttf", None, 74), "w": ("SchoolTight.ttf", None, 210),
         "s": ("Montserrat%5Bwght%5D.ttf", 700, 52)}
 
 
-def fitted(kind, text):
+def fitted(kind, text, maxw):
     name, weight, size = FACE[kind]
     while True:
         f = ImageFont.truetype(f"{FONTS}/{name}", size)
         if weight:
             f.set_variation_by_axes([weight])
         x0, y0, x1, y1 = f.getbbox(text)
-        if x1 - x0 <= MAXW:
+        if x1 - x0 <= maxw:
             return f, (x0, y0, x1, y1)
         size -= 1
 
@@ -59,10 +61,10 @@ def fitted(kind, text):
 CACHE = {}
 
 
-def sprite(kind, text):
+def sprite(kind, text, maxw=900):
     """Text with a soft shadow; returns image, pad, ink width, ink height."""
-    if (kind, text) not in CACHE:
-        f, (x0, y0, x1, y1) = fitted(kind, text)
+    if (kind, text, maxw) not in CACHE:
+        f, (x0, y0, x1, y1) = fitted(kind, text, maxw)
         pad, w, h = 40, x1 - x0, y1 - y0
         ink = Image.new("L", (w + 2 * pad, h + 2 * pad), 0)
         ImageDraw.Draw(ink).text((pad - x0, pad - y0), text, font=f, fill=255)
@@ -71,8 +73,8 @@ def sprite(kind, text):
         im.putalpha(sh)
         top = Image.new("RGBA", ink.size, (YELLOW if kind == "y" else WHITE) + (0,))
         top.putalpha(ink)
-        CACHE[kind, text] = (Image.alpha_composite(im, top), pad, w, h)
-    return CACHE[kind, text]
+        CACHE[kind, text, maxw] = (Image.alpha_composite(im, top), pad, w, h)
+    return CACHE[kind, text, maxw]
 
 
 def ease(x):
@@ -80,7 +82,7 @@ def ease(x):
     return 1 - (1 - x) ** 3
 
 
-def put(frame, spr, y, k):
+def put(frame, spr, y, k, cx):
     """Draw centred at y; k 0..1 brings it in from blurred and slightly small to sharp."""
     im, pad, w, h = spr
     if k < 1:
@@ -88,19 +90,23 @@ def put(frame, spr, y, k):
         s = 0.86 + 0.14 * k
         im = im.resize((round(im.width * s), round(im.height * s)), Image.LANCZOS)
         im.putalpha(im.getchannel("A").point(lambda v: int(v * k)))
-    x, yy = (W - im.width) // 2, round(y + h / 2 - im.height / 2)
-    assert x + pad >= MARGIN - 1, "text leaves the frame"
+    x, yy = round(cx - im.width / 2), round(y + h / 2 - im.height / 2)
+    l, t, r, b = cx - w / 2, y, cx + w / 2, y + h
+    assert any(l >= z[0] and t >= z[1] and r <= z[2] and b <= z[3] for z in ZONE), "outside the safe zone"
     frame.paste(im, (x, yy), im)
 
 
 def compose(frame, t):
-    for a, b, heads, small in BLOCKS:
+    if SHIFT[0] <= t < SHIFT[1]:
+        px = np.asarray(frame)
+        frame = Image.fromarray(np.concatenate([np.repeat(px[:1], SHIFT[2], 0), px[:-SHIFT[2]]]))
+    for a, b, top, (left, right), heads, small in BLOCKS:
         if not a <= t < b:
             continue
-        top = TOPS.get(a, TOP)
+        cx, maxw = (left + right) / 2, right - left
         rows, y = [], top
         for kind, at, text in heads:
-            spr = sprite(kind, text)
+            spr = sprite(kind, text, maxw)
             rows.append((spr, y, at))
             y += spr[3] + 22
         glass = max((ease((t - at) / 0.25) for _, _, at in rows), default=0)
@@ -115,15 +121,15 @@ def compose(frame, t):
             part = frame.crop(box)
             blur = part.filter(ImageFilter.GaussianBlur(18)).point(lambda v: int(v * 0.88))
             m = np.zeros((box[3] - box[1], W), np.uint8)
-            m[74:-74, :] = int(255 * glass)
+            m[74:-74, 0 if maxw > 800 else left - 10:] = int(255 * glass)
             part.paste(blur, (0, 0), Image.fromarray(m).filter(ImageFilter.GaussianBlur(26)))
             frame.paste(part, box[:2])
         for spr, yy, at in rows:
             if t >= at:
-                put(frame, spr, yy, ease((t - at + 1 / FPS) / 0.25))
+                put(frame, spr, yy, ease((t - at + 1 / FPS) / 0.25), cx)
         for p, q, text in small:
             if p <= t < q:
-                put(frame, sprite("s", text), bottom + 40, ease((t - p + 1 / FPS) / 0.12))
+                put(frame, sprite("s", text, maxw), bottom + 22, ease((t - p + 1 / FPS) / 0.12), cx)
     return frame
 
 
@@ -141,12 +147,17 @@ def read(p):
 
 if SKETCH:
     times = [float(x) for x in sys.argv[sys.argv.index("--at") + 1].split(",")] if "--at" in sys.argv else [3.2, 6.3, 13.2, 16.0, 20.6, 25.4]
-    sheet = Image.new("RGB", (3 * 540 + 40, 2 * 960 + 30), "white")
+    rows = -(-len(times) // 5)
+    sheet = Image.new("RGB", (5 * 410 + 10, rows * 721 + 10), "white")
     for i, t in enumerate(times):
         p = reader(t)
         fr = compose(read(p), t)
         p.kill()
-        sheet.paste(fr.resize((540, 960), Image.LANCZOS), (10 + i % 3 * 550, 10 + i // 3 * 970))
+        if "--zone" in sys.argv:
+            d = ImageDraw.Draw(fr)
+            for z in ZONE:
+                d.rectangle(z, outline=(255, 0, 80), width=4)
+        sheet.paste(fr.resize((400, 711), Image.LANCZOS), (10 + i % 5 * 410, 10 + i // 5 * 721))
     sheet.save(SKETCH, quality=92)
     sys.exit()
 
