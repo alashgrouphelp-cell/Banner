@@ -1,7 +1,8 @@
 """School reel: six key phrases in heavy type (yellow wide line + white condensed line) on a soft
 glass strip, the remaining spoken words small underneath. Every line is fitted inside the safe margins.
 
-usage: make_school_reel.py source.mp4 fontsdir out.mp4 [--sketch out.jpg]
+usage: make_school_reel.py source.mp4 fontsdir out.mp4 [--plan school_reel2_plan.py] [--sketch out.jpg]
+Without --plan it builds the first reel; a plan file replaces DUR, BLOCKS, HITS, SHIFT and SOFT.
 """
 import os
 import subprocess
@@ -15,7 +16,6 @@ SRC, FONTS, OUT = sys.argv[1:4]
 SKETCH = sys.argv[sys.argv.index("--sketch") + 1] if "--sketch" in sys.argv else None
 W, H, FPS, DUR = 1080, 1920, 30, 26.05
 YELLOW, WHITE = (255, 214, 10), (255, 255, 255)
-HITS = [2.08, 3.66, 12.20, 15.35, 24.92]   # five key phrases get a whoosh + hit
 
 # Safe zone from the client's template (720x1280 scaled by 1.5): x 78-999, y 222-1194,
 # and below that down to 1542 only x 78-888. Every line has to sit inside it and clear of people.
@@ -42,6 +42,10 @@ BLOCKS = [
 ]
 # the two boys fill this shot: slide the picture down so the words fit on the wall above them
 SHIFT = (20.22, 21.70, 100)
+HITS = [2.08, 3.66, 12.20, 15.35, 24.92]   # five key phrases get a whoosh + hit
+SOFT = ()                                # block starts whose small line also gets the blur strip
+if "--plan" in sys.argv:
+    exec(open(sys.argv[sys.argv.index("--plan") + 1]).read())
 FACE = {"y": ("SchoolWide.ttf", None, 74), "w": ("SchoolTight.ttf", None, 210),
         "s": ("Montserrat%5Bwght%5D.ttf", 700, 52)}
 
@@ -118,13 +122,15 @@ def compose(frame, t):
         low = top
         for spr, yy, at in rows:
             low += (yy + spr[3] + 34 - low) * ease((t - at) / 0.25)
+        if a in SOFT:
+            glass, low = ease((t - a) / 0.25), max(low, bottom + 22 + 66)
         low = round(low)
         if glass > 0:              # feathered blur strip behind the heavy lines
             box = (0, top - 110, W, low + 76)
             part = frame.crop(box)
             blur = part.filter(ImageFilter.GaussianBlur(18)).point(lambda v: int(v * 0.88))
             m = np.zeros((box[3] - box[1], W), np.uint8)
-            m[74:-74, 0 if maxw > 800 else left - 10:] = int(255 * glass)
+            m[74:-74, 0 if left < 100 else left - 10:W if right > 980 else right + 10] = int(255 * glass)
             part.paste(blur, (0, 0), Image.fromarray(m).filter(ImageFilter.GaussianBlur(26)))
             frame.paste(part, box[:2])
         for spr, yy, at in rows:
