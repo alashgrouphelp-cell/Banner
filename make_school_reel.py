@@ -1,0 +1,161 @@
+"""School reel: six key phrases in heavy type (yellow wide line + white condensed line) on a soft
+glass strip, the remaining spoken words small underneath. Every line is fitted inside the safe margins.
+
+usage: make_school_reel.py source.mp4 fontsdir out.mp4 [--sketch out.jpg]
+"""
+import subprocess
+import sys
+
+import numpy as np
+from PIL import Image, ImageDraw, ImageFilter, ImageFont
+
+SRC, FONTS, OUT = sys.argv[1:4]
+SKETCH = sys.argv[sys.argv.index("--sketch") + 1] if "--sketch" in sys.argv else None
+W, H, FPS, DUR = 1080, 1920, 30, 26.05
+MARGIN = 90                       # nothing is drawn closer than this to the sides
+MAXW = W - 2 * MARGIN
+YELLOW, WHITE = (255, 214, 10), (255, 255, 255)
+TOP = 1130                        # top of the text block
+TOPS = {0.0: 1000, 18.84: 1385}                # per block start: higher, clear of the pupils' faces
+
+# start, end, [(kind, appears at, text)], [(from, to, small words)]
+BLOCKS = [
+    (0.00, 3.60, [("y", 1.18, "АҒЫЛШЫН ТІЛІ ЖӘНЕ"), ("w", 2.08, "ТЕРЕҢДЕТІЛГЕН МАТЕМАТИКА")],
+     [(0.00, 3.60, "бірінші сыныптан бастап")]),
+    (3.66, 8.55, [("w", 3.66, "ЛИДЕР МЕКТЕБІНДЕ")],
+     [(4.90, 5.50, "білім беру"), (5.50, 7.16, "«Білім-инновация» лицейлері"),
+      (7.16, 8.55, "жүйесі бойынша жүргізіледі")]),
+    (8.60, 14.14, [("y", 9.42, "15-16 ОҚУШЫ"), ("w", 12.20, "НЕБӘРІ 10 ОҚУШЫ")],
+     [(8.60, 10.90, "әр сыныпта"), (10.90, 13.50, "ал бастауыш сыныптарда"), (13.50, 14.14, "білім алады")]),
+    (14.18, 17.24, [("w", 15.24, "ЖЕКЕ КӨҢІЛ БӨЛУГЕ")],
+     [(14.18, 16.34, "бұл әр балаға"), (16.34, 17.24, "мүмкіндік береді")]),
+    (17.26, 18.84, [("y", 17.26, "ҮШ МЕЗГІЛ"), ("w", 18.20, "ТАМАҚТАНУ")], []),
+    (18.84, 21.42, [],
+     [(18.84, 20.06, "қосымша үйірмелер және"), (20.06, 21.42, "тасымалдау қызметі бар")]),
+    (21.48, 26.05, [("y", 24.02, "ДӘЛ ҚАЗІР БІЗГЕ"), ("w", 24.92, "ХАБАРЛАСЫҢЫЗ")],
+     [(21.48, 22.76, "балаңыздың сапалы"), (22.76, 26.05, "білім алғанын қаласаңыз")]),
+]
+# SchoolWide / SchoolTight are static cuts of Roboto Flex (it has the Kazakh letters):
+# wght 1000, wdth 151 opsz 60 and wght 760, wdth 25 opsz 144
+FACE = {"y": ("SchoolWide.ttf", None, 74), "w": ("SchoolTight.ttf", None, 210),
+        "s": ("Montserrat%5Bwght%5D.ttf", 700, 52)}
+
+
+def fitted(kind, text):
+    name, weight, size = FACE[kind]
+    while True:
+        f = ImageFont.truetype(f"{FONTS}/{name}", size)
+        if weight:
+            f.set_variation_by_axes([weight])
+        x0, y0, x1, y1 = f.getbbox(text)
+        if x1 - x0 <= MAXW:
+            return f, (x0, y0, x1, y1)
+        size -= 1
+
+
+CACHE = {}
+
+
+def sprite(kind, text):
+    """Text with a soft shadow; returns image, pad, ink width, ink height."""
+    if (kind, text) not in CACHE:
+        f, (x0, y0, x1, y1) = fitted(kind, text)
+        pad, w, h = 40, x1 - x0, y1 - y0
+        ink = Image.new("L", (w + 2 * pad, h + 2 * pad), 0)
+        ImageDraw.Draw(ink).text((pad - x0, pad - y0), text, font=f, fill=255)
+        sh = ink.filter(ImageFilter.GaussianBlur(9)).point(lambda v: min(255, int(v * (1.5 if kind == "s" else 0.65))))
+        im = Image.new("RGBA", ink.size, (0, 0, 0, 0))
+        im.putalpha(sh)
+        top = Image.new("RGBA", ink.size, (YELLOW if kind == "y" else WHITE) + (0,))
+        top.putalpha(ink)
+        CACHE[kind, text] = (Image.alpha_composite(im, top), pad, w, h)
+    return CACHE[kind, text]
+
+
+def ease(x):
+    x = min(max(x, 0.0), 1.0)
+    return 1 - (1 - x) ** 3
+
+
+def put(frame, spr, y, k):
+    """Draw centred at y; k 0..1 brings it in from blurred and slightly small to sharp."""
+    im, pad, w, h = spr
+    if k < 1:
+        im = im.filter(ImageFilter.GaussianBlur((1 - k) * 14))
+        s = 0.86 + 0.14 * k
+        im = im.resize((round(im.width * s), round(im.height * s)), Image.LANCZOS)
+        im.putalpha(im.getchannel("A").point(lambda v: int(v * k)))
+    x, yy = (W - im.width) // 2, round(y + h / 2 - im.height / 2)
+    assert x + pad >= MARGIN - 1, "text leaves the frame"
+    frame.paste(im, (x, yy), im)
+
+
+def compose(frame, t):
+    for a, b, heads, small in BLOCKS:
+        if not a <= t < b:
+            continue
+        top = TOPS.get(a, TOP)
+        rows, y = [], top
+        for kind, at, text in heads:
+            spr = sprite(kind, text)
+            rows.append((spr, y, at))
+            y += spr[3] + 22
+        glass = max((ease((t - at) / 0.25) for _, _, at in rows), default=0)
+        bottom = y - 22 + 34
+        # the strip only covers the lines already on screen and grows with the next one
+        low = top
+        for spr, yy, at in rows:
+            low += (yy + spr[3] + 34 - low) * ease((t - at) / 0.25)
+        low = round(low)
+        if glass > 0:              # feathered blur strip behind the heavy lines
+            box = (0, top - 70, W, low + 36)
+            part = frame.crop(box)
+            blur = part.filter(ImageFilter.GaussianBlur(26)).point(lambda v: int(v * 0.62))
+            m = np.zeros((box[3] - box[1], W), np.uint8)
+            m[34:-34, :] = int(255 * glass)
+            part.paste(blur, (0, 0), Image.fromarray(m).filter(ImageFilter.GaussianBlur(14)))
+            frame.paste(part, box[:2])
+        for spr, yy, at in rows:
+            if t >= at:
+                put(frame, spr, yy, ease((t - at + 1 / FPS) / 0.25))
+        for p, q, text in small:
+            if p <= t < q:
+                put(frame, sprite("s", text), bottom + 40, ease((t - p + 1 / FPS) / 0.12))
+    return frame
+
+
+def reader(ss=0.0):
+    return subprocess.Popen(
+        ["ffmpeg", "-v", "error", "-ss", str(ss), "-i", SRC, "-vf",
+         f"scale={W}:{H}:flags=lanczos,unsharp=5:5:0.4,fps={FPS}", "-f", "rawvideo", "-pix_fmt", "rgb24", "-"],
+        stdout=subprocess.PIPE)
+
+
+def read(p):
+    raw = p.stdout.read(W * H * 3)
+    return Image.frombytes("RGB", (W, H), raw) if len(raw) == W * H * 3 else None
+
+
+if SKETCH:
+    times = [float(x) for x in sys.argv[sys.argv.index("--at") + 1].split(",")] if "--at" in sys.argv else [3.2, 6.3, 13.2, 16.0, 20.6, 25.4]
+    sheet = Image.new("RGB", (3 * 540 + 40, 2 * 960 + 30), "white")
+    for i, t in enumerate(times):
+        p = reader(t)
+        fr = compose(read(p), t)
+        p.kill()
+        sheet.paste(fr.resize((540, 960), Image.LANCZOS), (10 + i % 3 * 550, 10 + i // 3 * 970))
+    sheet.save(SKETCH, quality=92)
+    sys.exit()
+
+src = reader()
+enc = subprocess.Popen(
+    ["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS),
+     "-i", "-", "-i", SRC, "-map", "0:v", "-map", "1:a", "-c:v", "libx264", "-crf", "18", "-preset", "veryfast",
+     "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k", "-t", str(DUR), "-movflags", "+faststart", OUT],
+    stdin=subprocess.PIPE)
+n = 0
+while (fr := read(src)) is not None:
+    enc.stdin.write(compose(fr, n / FPS).tobytes())
+    n += 1
+enc.stdin.close()
+sys.exit(enc.wait())
