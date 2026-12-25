@@ -83,28 +83,36 @@ CARDS = [  # lines (first line bold), start, end, label
     (["Әр матаның", "өзіне тән күтімі бар."], cut[3] + 1.0, cut[4] + 1.4, None),
     (["Біз киімнің ерекшелігін ескеріп,", "сәйкес тазалау әдісін таңдаймыз."], cut[4] + 1.4, DUR, None),
 ]
-# one font size for all cards: the widest line fits 800 px
-SIZE = min(86, int(86 * 800 / max(tw(c[0][0], "KMB", 86), *(tw(t, "KM5", 86) for c in CARDS for t in c[0][1:]))))
-LH = int(SIZE * 1.26)
+# ---- subtitles in the first video's style: first sentence white on dark-blue line boxes,
+# the rest plain white with a soft shadow, same line breaks, building up one sentence at a time
+# and staying on screen. Placed at the top so the jacket stays free.
+TEAL = "&H008C5A0B&"
+SIZE, LH = 66, 84
+TOP = 262
+SUBS = [  # (line, boxed, start)
+    ("Уақыт өте киімге шаң, дақ пен", True, CARDS[0][1]),
+    ("жағымсыз иіс сіңеді.", True, CARDS[0][1]),
+    ("Қымбат киіміңізді үйде жуып,", False, CARDS[1][1]),
+    ("тәуекелге бармаңыз!", False, CARDS[1][1]),
+    ("Әр матаның өзіне тән", False, CARDS[2][1]),
+    ("күтімі бар.", False, CARDS[2][1]),
+    ("Біз киімнің ерекшелігін ескеріп,", False, CARDS[3][1]),
+    ("сәйкес тазалау әдісін таңдаймыз.", False, CARDS[3][1]),
+]
+# one sentence at a time: each block disappears when the next one appears
+starts = sorted({a for _, _, a in SUBS})
 ev = []
-POP = "\\fscx88\\fscy88\\t(0,160,\\fscx102\\fscy102)\\t(160,240,\\fscx100\\fscy100)"
-for k, (lines, a, b, label) in enumerate(CARDS):
-    fonts = ["KMB"] + ["KM5"] * (len(lines) - 1) if k == 0 else ["KMB"] * 1 + ["KM5"] * (len(lines) - 1)
-    wmax = max(tw(t, f, SIZE) for t, f in zip(lines, fonts))
-    cw, ch = int(wmax + 2 * 70), int(LH * len(lines) + 2 * 56)
-    x0, y0 = 540 - cw // 2, TOP  # cards hang from the top, the jacket stays free
-    fade = "\\fad(160,120)"
-    # soft shadow, card
-    ev.append(f"Dialogue: 0,{ts(a)},{ts(b)},Box,,0,0,0,,{{\\an7\\pos({x0},{y0 + 10})\\c&H000000&\\alpha&HA0&\\blur12{fade}\\p1}}{rrect(cw, ch, 46)}")
-    ev.append(f"Dialogue: 1,{ts(a)},{ts(b)},Box,,0,0,0,,{{\\an7\\pos({x0},{y0})\\c{WHITE}{fade}\\p1}}{rrect(cw, ch, 46)}")
-    for i, (t, f) in enumerate(zip(lines, fonts)):
-        y = y0 + 56 + LH * i + LH // 2
-        ev.append(f"Dialogue: 2,{ts(a)},{ts(b)},Txt,,0,0,0,,{{\\an5\\pos(540,{y})\\fn{f}{fade}}}{t}")
-    if label:
-        lw = tw(label, "KMB", 54)
-        pw, ph = int(lw + 84), 92
-        ev.append(f"Dialogue: 3,{ts(a)},{ts(b)},Box,,0,0,0,,{{\\an7\\pos({540 - pw // 2},{y0 + ch - ph // 2})\\c{BLUE}{fade}\\p1}}{rrect(pw, ph, 46)}")
-        ev.append(f"Dialogue: 4,{ts(a)},{ts(b)},Txt,,0,0,0,,{{\\an5\\pos(540,{y0 + ch})\\fnKMB\\fs54\\c{WHITE}{fade}}}{label}")
+for t, boxed, a in SUBS:
+    g = [x for x in SUBS if x[2] == a]
+    i = g.index((t, boxed, a))
+    b = next((x for x in starts if x > a), DUR)
+    y = TOP + LH * i + LH // 2
+    fade = "\\fad(150,100)"
+    if boxed:
+        w = tw(t, "KMV", SIZE) + 40
+        h = LH - 6
+        ev.append(f"Dialogue: 1,{ts(a)},{ts(b)},Box,,0,0,0,,{{\\an7\\pos({round(540 - w / 2)},{y - h // 2})\\c{TEAL}{fade}\\p1}}{rrect(int(w), h, 10)}")
+    ev.append(f"Dialogue: 2,{ts(a)},{ts(b)},Sub,,0,0,0,,{{\\an5\\pos(540,{y}){fade}" + ("\\bord0\\shad0" if boxed else "") + f"}}{t}")
 
 ass = f"""[Script Info]
 ScriptType: v4.00+
@@ -116,7 +124,7 @@ ScaledBorderAndShadow: yes
 [V4+ Styles]
 Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
 Style: Box,Arial,20,{WHITE},{WHITE},&H00000000&,&H00000000&,0,0,0,0,100,100,0,0,1,0,0,7,0,0,0,1
-Style: Txt,KM5,{SIZE},{NAVY},{NAVY},&H00000000&,&H00000000&,0,0,0,0,100,100,0,0,1,0,0,5,0,0,0,1
+Style: Sub,KMV,{SIZE},{WHITE},{WHITE},&H50000000&,&H60000000&,0,0,0,0,100,100,0,0,1,1.6,3,5,0,0,0,1
 
 [Events]
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
@@ -128,7 +136,7 @@ vf = f"ass={ass_path}:fontsdir={FONTS}"
 if SKETCH:
     from PIL import Image
     ims = []
-    for i, t in enumerate([2.0, cut[2] + 1.0, cut[4], cut[5] + 2.5]):
+    for i, t in enumerate([2.0, 7.0, 10.5, 15.5]):
         p = os.path.join(WORK, f"sk{i}.png")
         run(["ffmpeg", "-v", "error", "-y", "-i", base, "-ss", f"{t}", "-frames:v", "1", "-vf", vf, p])
         ims.append(Image.open(p).resize((360, 640)))
