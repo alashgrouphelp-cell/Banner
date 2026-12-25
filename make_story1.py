@@ -38,19 +38,8 @@ ev.append(f"Dialogue: 1,{ts(0)},{ts(DUR)},Box,,0,0,0,,{{\\an7\\pos({cx - CW // 2
 ev.append(f"Dialogue: 2,{ts(0.15)},{ts(DUR)},Card,,0,0,0,,{{\\an5\\pos({cx},{cy})\\fad(200,0){pop}}}"
           f"Киіміңіз таза болғанымен,\\N{{\\c{BLUE}}}бұрынғыдай көрінбей ме?")
 
-# 2) centred hook in the middle-lower part
-HA = 2.6
-ev.append(f"Dialogue: 3,{ts(HA)},{ts(DUR)},Big,,0,0,0,,{{\\an5\\pos(540,1180)\\fad(0,0)"
-          f"\\alpha&HFF&\\t(0,60,\\alpha&H00&)\\fscx70\\fscy70\\t(0,130,\\fscx104\\fscy104)\\t(130,220,\\fscx100\\fscy100)}}ТЕРЕҢ ТАЗАЛАУ")
-ev.append(f"Dialogue: 4,{ts(HA + 0.45)},{ts(DUR)},Script,,0,0,0,,{{\\an5\\pos(650,1262)\\frz5"
-          f"\\alpha&HFF&\\t(0,90,\\alpha&H00&)\\fscx80\\fscy80\\t(0,180,\\fscx100\\fscy100)}}жаңа киімдей")
-
-# 3) address / phone card
-CA = 5.4
-BW, BH = 800, 190
-ev.append(f"Dialogue: 1,{ts(CA)},{ts(DUR)},Box,,0,0,0,,{{\\an7\\pos({540 - BW // 2},{1470 - BH // 2})\\c{WHITE}\\bord0\\shad0\\fad(180,0)\\p1}}{rrect(BW, BH, 40)}")
-ev.append(f"Dialogue: 2,{ts(CA)},{ts(DUR)},Card,,0,0,0,,{{\\an5\\pos(540,1470)\\fs60\\fad(180,0)}}"
-          f"Шымкент, Шаяхметов 3/2\\N{{\\c{BLUE}}}+7 702 000 5000")
+# only the top card is kept (user asked to drop the rest)
+HA = CA = None
 
 ass = f"""[Script Info]
 ScriptType: v4.00+
@@ -76,7 +65,7 @@ vf = f"ass={ass_path}:fontsdir={FONTS}"
 if SKETCH:
     from PIL import Image
     ims = []
-    for i, t in enumerate([1.0, 3.6, 7.5]):
+    for i, t in enumerate([1.0, 4.0, 7.5]):
         p = os.path.join(WORK, f"sk{i}.png")
         subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", SRC, "-ss", f"{t}", "-frames:v", "1", "-vf", vf, p], check=True)
         ims.append(Image.open(p).resize((480, 853)))
@@ -109,7 +98,7 @@ def ding(dur=0.9):
     x = (np.sin(2 * np.pi * 1318.5 * t) + 0.5 * np.sin(2 * np.pi * 1975.5 * t)) * np.exp(-t * 5); return x / np.abs(x).max()
 
 
-place(pop_s(), 0.15, 0.35); place(hit(), HA, 0.6); place(ding(), CA, 0.3)
+place(pop_s(), 0.15, 0.35)
 sp = os.path.join(WORK, "sfx.wav")
 with wave.open(sp, "w") as w:
     w.setnchannels(1); w.setsampwidth(2); w.setframerate(SR)
