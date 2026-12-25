@@ -3,8 +3,10 @@ glass strip, the remaining spoken words small underneath. Every line is fitted i
 
 usage: make_school_reel.py source.mp4 fontsdir out.mp4 [--sketch out.jpg]
 """
+import os
 import subprocess
 import sys
+import wave
 
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
@@ -16,7 +18,8 @@ MARGIN = 90                       # nothing is drawn closer than this to the sid
 MAXW = W - 2 * MARGIN
 YELLOW, WHITE = (255, 214, 10), (255, 255, 255)
 TOP = 1130                        # top of the text block
-TOPS = {0.0: 1000, 18.84: 1385}                # per block start: higher, clear of the pupils' faces
+TOPS = {0.0: 300, 3.66: 300, 8.60: 300, 18.84: 1385}   # classroom shots: above every head
+HITS = [2.08, 3.66, 12.20, 15.24, 24.92]   # five key phrases get a whoosh + hit
 
 # start, end, [(kind, appears at, text)], [(from, to, small words)]
 BLOCKS = [
@@ -147,10 +150,38 @@ if SKETCH:
     sheet.save(SKETCH, quality=92)
     sys.exit()
 
+
+
+def effects(path, sr=48000):
+    """Air whoosh rising into a short low hit with a bright click, landing on each key phrase."""
+    rng, out = np.random.default_rng(7), np.zeros(int(DUR * sr))
+    n = int(0.28 * sr)
+    x = np.arange(n) / n
+    noise = rng.standard_normal(n)
+    soft = np.convolve(noise, np.ones(24) / 24, "same")
+    whoosh = (soft * (1 - x) + (noise - soft) * x * 0.35) * x ** 2.5
+    t = np.arange(int(0.4 * sr)) / sr
+    hit = np.sin(2 * np.pi * (62 * t + 5.0 * (1 - np.exp(-t * 28)))) * np.exp(-t * 13)
+    hit += 0.45 * np.sin(2 * np.pi * 1250 * t) * np.exp(-t * 75)
+    hit *= np.minimum(t / 0.002, 1)
+    whoosh, hit = whoosh / abs(whoosh).max() * 0.30, hit / abs(hit).max() * 0.50
+    for at in HITS:
+        i = int(at * sr)
+        out[i - n:i] += whoosh
+        out[i:i + len(hit)] += hit
+    with wave.open(path, "wb") as w:
+        w.setnchannels(1), w.setsampwidth(2), w.setframerate(sr)
+        w.writeframes((out * 32767).astype(np.int16).tobytes())
+
+
+SFX = OUT + ".sfx.wav"
+effects(SFX)
 src = reader()
 enc = subprocess.Popen(
     ["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS),
-     "-i", "-", "-i", SRC, "-map", "0:v", "-map", "1:a", "-c:v", "libx264", "-crf", "18", "-preset", "veryfast",
+     "-i", "-", "-i", SRC, "-i", SFX, "-filter_complex",
+     "[1:a]aresample=48000,volume=-1.5dB[v];[2:a]aformat=channel_layouts=stereo[s];"
+     "[v][s]amix=inputs=2:normalize=0,alimiter=limit=0.89:level=0[a]", "-map", "0:v", "-map", "[a]", "-c:v", "libx264", "-crf", "18", "-preset", "veryfast",
      "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k", "-t", str(DUR), "-movflags", "+faststart", OUT],
     stdin=subprocess.PIPE)
 n = 0
@@ -158,4 +189,6 @@ while (fr := read(src)) is not None:
     enc.stdin.write(compose(fr, n / FPS).tobytes())
     n += 1
 enc.stdin.close()
-sys.exit(enc.wait())
+code = enc.wait()
+os.remove(SFX)
+sys.exit(code)
