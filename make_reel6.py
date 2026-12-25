@@ -75,7 +75,7 @@ def line(words, end, y, size=84, drop=False, layer=2):
             xs.append((x + w / 2, y))
             x += w + sp
     for (w, a), (cx, cy) in zip(words, xs):
-        col = f"\\c{LBLUE}" if w.startswith("*") else ""
+        col = ""  # all captions plain white
         tag = POP.format(x=round(cx), y=round(cy), y1=round(cy) + 14)
         ev.append(f"Dialogue: {layer},{ts(a)},{ts(end)},Cap,,0,0,0,,{tag}{{\\fs{size}{col}}}{w.lstrip('*')}")
 
