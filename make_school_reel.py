@@ -72,7 +72,7 @@ def sprite(kind, text, maxw=900):
         pad, w, h = 40, x1 - x0, y1 - y0
         ink = Image.new("L", (w + 2 * pad, h + 2 * pad), 0)
         ImageDraw.Draw(ink).text((pad - x0, pad - y0), text, font=f, fill=255)
-        sh = ink.filter(ImageFilter.GaussianBlur(9)).point(lambda v: min(255, int(v * (1.5 if kind == "s" else 0.65))))
+        sh = ink.filter(ImageFilter.GaussianBlur(9)).point(lambda v: min(255, int(v * (1.5 if kind == "s" else 0.9))))
         im = Image.new("RGBA", ink.size, (0, 0, 0, 0))
         im.putalpha(sh)
         top = Image.new("RGBA", ink.size, (YELLOW if kind == "y" else WHITE) + (0,))
@@ -128,10 +128,10 @@ def compose(frame, t):
         if glass > 0:              # feathered blur strip behind the heavy lines
             box = (0, top - 110, W, low + 76)
             part = frame.crop(box)
-            blur = part.filter(ImageFilter.GaussianBlur(18)).point(lambda v: int(v * 0.88))
+            blur = part.filter(ImageFilter.GaussianBlur(7)).point(lambda v: int(v * 0.92))
             m = np.zeros((box[3] - box[1], W), np.uint8)
-            m[74:-74, 0 if left < 100 else left - 10:W if right > 980 else right + 10] = int(255 * glass)
-            part.paste(blur, (0, 0), Image.fromarray(m).filter(ImageFilter.GaussianBlur(26)))
+            m[74:-74, 0 if left < 100 else left - 10:W if right > 980 else right + 10] = int(150 * glass)        # barely visible on purpose
+            part.paste(blur, (0, 0), Image.fromarray(m).filter(ImageFilter.GaussianBlur(32)))
             frame.paste(part, box[:2])
         for spr, yy, at in rows:
             if t >= at:
