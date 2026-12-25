@@ -99,20 +99,28 @@ SUBS = [  # (line, boxed, start)
     ("Біз киімнің ерекшелігін ескеріп,", False, CARDS[3][1]),
     ("сәйкес тазалау әдісін таңдаймыз.", False, CARDS[3][1]),
 ]
-# one sentence at a time: each block disappears when the next one appears
-starts = sorted({a for _, _, a in SUBS})
+# story-1 look: white rounded card at the top, first line dark, second line brand blue;
+# each sentence's card slides down from above, then slides back up when the next one comes
+CW, CH, CYC = 980, 250, 300
+pairs = []
+for a0 in sorted({x[2] for x in SUBS}):
+    pairs.append(([x[0] for x in SUBS if x[2] == a0], a0))
+SIZE = min(70, int(70 * 890 / max(tw(l, "KMB", 70) for ls, _ in pairs for l in ls)))
 ev = []
-for t, boxed, a in SUBS:
-    g = [x for x in SUBS if x[2] == a]
-    i = g.index((t, boxed, a))
-    b = next((x for x in starts if x > a), DUR)
-    y = TOP + LH * i + LH // 2
-    fade = "\\fad(150,100)"
-    if boxed:
-        w = tw(t, "KMV", SIZE) + 40
-        h = LH - 6
-        ev.append(f"Dialogue: 1,{ts(a)},{ts(b)},Box,,0,0,0,,{{\\an7\\pos({round(540 - w / 2)},{y - h // 2})\\c{TEAL}{fade}\\p1}}{rrect(int(w), h, 10)}")
-    ev.append(f"Dialogue: 2,{ts(a)},{ts(b)},Sub,,0,0,0,,{{\\an5\\pos(540,{y}){fade}" + ("\\bord0\\shad0" if boxed else "") + f"}}{t}")
+for k, (ls, a) in enumerate(pairs):
+    b = pairs[k + 1][1] if k + 1 < len(pairs) else DUR
+    dur_ms = int((b - a) * 1000)
+    drop = 180
+    mv = lambda y: (f"\\move({{x}},{y - drop},{{x}},{y},0,260)" if k + 1 == len(pairs)
+                    else f"\\move({{x}},{y - drop},{{x}},{y},0,260)")
+    fade = f"\\fad(200,{0 if k + 1 == len(pairs) else 150})"
+    y0 = CYC - CH // 2
+    ev.append(f"Dialogue: 0,{ts(a)},{ts(b)},Box,,0,0,0,,{{\\an7\\move({540 - CW // 2},{y0 + 8 - drop},{540 - CW // 2},{y0 + 8},0,260)\\c&H000000&\\alpha&HB4&\\blur10{fade}\\p1}}{rrect(CW, CH, 44)}")
+    ev.append(f"Dialogue: 1,{ts(a)},{ts(b)},Box,,0,0,0,,{{\\an7\\move({540 - CW // 2},{y0 - drop},{540 - CW // 2},{y0},0,260)\\c{WHITE}{fade}\\p1}}{rrect(CW, CH, 44)}")
+    for i, l in enumerate(ls):
+        y = CYC + (i - (len(ls) - 1) / 2) * SIZE * 1.15
+        col = "" if i == 0 else f"\\c{BLUE}"
+        ev.append(f"Dialogue: 2,{ts(a)},{ts(b)},Card,,0,0,0,,{{\\an5\\move(540,{round(y - drop)},540,{round(y)},0,260){col}{fade}}}{l}")
 
 ass = f"""[Script Info]
 ScriptType: v4.00+
@@ -124,7 +132,7 @@ ScaledBorderAndShadow: yes
 [V4+ Styles]
 Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
 Style: Box,Arial,20,{WHITE},{WHITE},&H00000000&,&H00000000&,0,0,0,0,100,100,0,0,1,0,0,7,0,0,0,1
-Style: Sub,KMV,{SIZE},{WHITE},{WHITE},&H50000000&,&H60000000&,0,0,0,0,100,100,0,0,1,1.6,3,5,0,0,0,1
+Style: Card,KMB,{SIZE},&H00472A0E&,&H00472A0E&,&H00000000&,&H00000000&,0,0,0,0,100,100,0,0,1,0,0,5,0,0,0,1
 
 [Events]
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
