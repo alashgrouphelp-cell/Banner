@@ -19,13 +19,13 @@ os.makedirs(WORK, exist_ok=True)
 W, H, SR, FPS = 1080, 1920, 48000, 30
 BLUE, NAVY, WHITE = "&H00F1973B&", "&H001E1614&", "&H00FFFFFF&"
 
-CLIPS = [  # file, start, length
-    ("e1b6cff7-IMG_3256.mov", 0.3, 4.0),
-    ("e804f784-IMG_3257.mov", 0.2, 3.6),
-    ("9308bc58-IMG_3258.mov", 0.5, 4.0),
-    ("8361a86a-IMG_3259.mov", 1.0, 4.0),
-    ("b62cf230-IMG_3260.mov", 1.0, 4.0),
-    ("f42f98ea-IMG_3261.mp4", 2.0, 4.4),
+CLIPS = [  # file, start, length (tight cuts, ~2.7 s each)
+    ("e1b6cff7-IMG_3256.mov", 0.8, 2.8),
+    ("e804f784-IMG_3257.mov", 0.4, 2.6),
+    ("9308bc58-IMG_3258.mov", 1.0, 2.7),
+    ("8361a86a-IMG_3259.mov", 1.5, 2.7),
+    ("b62cf230-IMG_3260.mov", 1.5, 2.7),
+    ("f42f98ea-IMG_3261.mp4", 2.5, 3.2),
 ]
 DUR = sum(c[2] for c in CLIPS)
 
@@ -79,9 +79,9 @@ for c in CLIPS:
     cut.append(cut[-1] + c[2])
 CARDS = [  # lines (first line bold), start, end, label
     (["Уақыт өте киімге шаң,", "дақ пен жағымсыз иіс сіңеді."], 0.25, cut[2] - 0.15, "КІІМЧИСТКА"),
-    (["Қымбат киіміңізді үйде жуып,", "тәуекелге бармаңыз!"], cut[2], cut[3] + 1.6, None),
-    (["Әр матаның", "өзіне тән күтімі бар."], cut[3] + 1.6, cut[4] + 2.0, None),
-    (["Біз киімнің ерекшелігін ескеріп,", "сәйкес тазалау әдісін таңдаймыз."], cut[4] + 2.0, DUR, None),
+    (["Қымбат киіміңізді үйде жуып,", "тәуекелге бармаңыз!"], cut[2], cut[3] + 1.0, None),
+    (["Әр матаның", "өзіне тән күтімі бар."], cut[3] + 1.0, cut[4] + 1.4, None),
+    (["Біз киімнің ерекшелігін ескеріп,", "сәйкес тазалау әдісін таңдаймыз."], cut[4] + 1.4, DUR, None),
 ]
 # one font size for all cards: the widest line fits 800 px
 SIZE = min(86, int(86 * 800 / max(tw(c[0][0], "KMB", 86), *(tw(t, "KM5", 86) for c in CARDS for t in c[0][1:]))))
