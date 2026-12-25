@@ -80,6 +80,15 @@ def line(words, end, y, size=84, drop=False, layer=2):
         ev.append(f"Dialogue: {layer},{ts(a)},{ts(end)},Cap,,0,0,0,,{tag}{{\\fs{size}{col}}}{w.lstrip('*')}")
 
 
+def cline(words, end, y, size):
+    """centred line whose words fade in one by one in place (layout never shifts)."""
+    a0 = words[0][1]
+    parts = [w if i == 0 else f"{{\\alpha&HFF&\\t({int((t - a0) * 1000)},{int((t - a0) * 1000) + 90},\\alpha&H00&)}}{w}"
+             for i, (w, t) in enumerate(words)]
+    ev.append(f"Dialogue: 2,{ts(a0)},{ts(end)},Cap,,0,0,0,,{{\\an5\\move(540,{y + 10},540,{y},0,140)\\fs{size}\\fad(90,70)}}"
+              + " ".join(parts))
+
+
 def reveal(text, a, b, end, y, size=78):
     """grey letters fill to white left to right between a and b (reference 'қалай бояймыз?')."""
     letters = list(text)
@@ -88,12 +97,17 @@ def reveal(text, a, b, end, y, size=78):
     ev.append(f"Dialogue: 2,{ts(a)},{ts(end)},Rev,,0,0,0,,{{\\an5\\pos(540,{y})\\fs{size}\\fad(90,70)}}{k}")
 
 
-# ---------------------------------------------------------------- hook (over the coat, under her face)
-line([("Көп", 0.00), ("адамның", 0.22), ("пальтосы", 0.66)], 1.12, 1120, size=84)
-line([("дәл", 1.14), ("осылай", 1.66)], 4.24, 1080, size=118, layer=3)
-ev.append(f"Dialogue: 3,{ts(2.10)},{ts(4.24)},Script,,0,0,0,,"
-          f"{{\\an5\\pos(560,1215)\\frz4\\alpha&HFF&\\t(0,90,\\alpha&H00&)\\fscx75\\fscy75\\t(0,160,\\fscx100\\fscy100)\\fad(0,70)}}түтіліп,")
-reveal("киюге жарамсыз болып қалады", 2.54, 4.20, 4.24, 1355, size=62)
+# ---------------------------------------------------------------- hook: centred stack like the reference
+# small line on top, huge condensed word(s), handwritten word tucked under the big word, small line below.
+# Over the coat, under her face.
+HK = 4.24
+cline([("Көп", 0.00), ("адамның", 0.22), ("пальтосы", 0.66)], HK, 1075, 64)
+ev.append(f"Dialogue: 3,{ts(1.14)},{ts(HK)},Big,,0,0,0,,{{\\an5\\pos(540,1200)\\fad(0,70)}}"
+          f"{{\\alpha&HFF&\\t(0,60,\\alpha&H00&)\\fscx70\\fscy70\\t(0,130,\\fscx104\\fscy104)\\t(130,220,\\fscx100\\fscy100)}}ДӘЛ "
+          f"{{\\alpha&HFF&\\t(520,580,\\alpha&H00&)}}ОСЫЛАЙ")
+ev.append(f"Dialogue: 4,{ts(2.10)},{ts(HK)},Script,,0,0,0,,"
+          f"{{\\an5\\pos(650,1272)\\frz5\\alpha&HFF&\\t(0,90,\\alpha&H00&)\\fscx80\\fscy80\\t(0,180,\\fscx100\\fscy100)\\fad(0,70)}}түтіліп,")
+cline([("киюге", 2.54), ("жарамсыз", 3.08), ("болып", 3.64), ("қалады.", 3.90)], HK, 1400, 58)
 
 # ---------------------------------------------------------------- captions
 L = [  # (words with start times, end, drop)
@@ -110,14 +124,14 @@ L = [  # (words with start times, end, drop)
     ([("киіміңіздің", 12.22)], 12.88, False),
     ([("бастапқы", 12.90), ("көрінісін", 13.40)], 13.90, True),
     ([("қалпына", 13.92), ("келтіруге", 14.30)], 14.92, False),
-    None,  # көмектесеміз. (reveal)
+    ([("көмектесеміз.", 14.94)], 15.58, False),
     ([("Сонымен", 15.60), ("қатар", 16.32)], 16.70, True),
     ([("күртеше,", 16.72), ("костюм", 17.64)], 18.24, False),
     ([("және", 18.26), ("ерекше", 18.52)], 19.02, True),
     ([("күтімді", 19.04), ("қажет", 19.48), ("ететін", 19.90)], 20.26, False),
     ([("киімдерді", 20.28), ("де", 20.88)], 21.02, False),
     ([("*кәсіби", 21.04), ("түрде", 21.54)], 21.74, True),
-    None,  # тазалаймыз. (reveal)
+    ([("тазалаймыз.", 21.76)], 22.52, False),
     ([("Әр", 22.54), ("киімге", 23.12)], 23.60, False),
     ([("*жеке", 23.62), ("*күтім,", 23.94)], 24.38, True),
     ([("сапалы", 24.40), ("әрі", 24.88)], 25.16, True),
@@ -141,8 +155,6 @@ for item in L:
     if item:
         words, end, drop = item
         line(words, end, pos_y(words[0][1]), drop=drop)
-reveal("көмектесеміз.", 14.94, 15.45, 15.58, 1150)
-reveal("тазалаймыз.", 21.76, 22.30, 22.52, 1150)
 
 # address card while she says it
 ev.append(f"Dialogue: 1,{ts(27.54)},{ts(DUR)},Addr,,0,0,0,,{{\\an5\\pos(540,1250)\\fad(160,0)}}Шымкент, Шаяхметов 3/2")
@@ -158,7 +170,7 @@ ScaledBorderAndShadow: yes
 Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
 Style: Cap,KMB,84,&H00FFFFFF&,&H00FFFFFF&,&H00000000&,&H70000000&,0,0,0,0,100,100,0,0,1,0,3,5,0,0,0,1
 Style: Rev,KMB,78,&H00FFFFFF&,{GREY},&H00000000&,&H70000000&,0,0,0,0,100,100,0,0,1,0,3,5,0,0,0,1
-Style: Script,KAnd,132,{BLUE},{BLUE},&H00FFFFFF&,&H8C000000&,0,0,0,0,100,100,0,0,1,2,0,5,0,0,0,1
+Style: Big,KOsw,190,{BLUE},{BLUE},&H00FFFFFF&,&H64000000&,0,0,0,0,100,100,0,0,1,0,3,5,0,0,0,1\nStyle: Script,KAnd,140,&H00FFFFFF&,&H00FFFFFF&,&H00000000&,&H64000000&,0,0,0,0,100,100,0,0,1,0,3,5,0,0,0,1
 Style: Addr,KMB,50,&H00472A0E&,&H00472A0E&,&H00FFFFFF&,&H00000000&,0,0,0,0,100,100,0,0,3,18,0,5,0,0,0,1
 
 [Events]
@@ -172,7 +184,7 @@ vf = f"gblur=sigma=12:enable='{blur}',ass={ass_path}:fontsdir={FONTS}"
 
 if SKETCH:
     from PIL import Image
-    times = [0.9, 1.9, 2.4, 3.9, 5.9, 10.5, 15.3, 28.9]
+    times = [0.9, 1.9, 2.6, 3.95, 5.9, 10.5, 15.3, 28.9]
     ims = []
     for i, t in enumerate(times):
         p = os.path.join(WORK, f"sk{i}.png")
