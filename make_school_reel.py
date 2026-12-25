@@ -10,7 +10,7 @@ import sys
 import wave
 
 import numpy as np
-from PIL import Image, ImageDraw, ImageFilter, ImageFont
+from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageFont
 
 SRC, FONTS, OUT = sys.argv[1:4]
 SKETCH = sys.argv[sys.argv.index("--sketch") + 1] if "--sketch" in sys.argv else None
@@ -73,6 +73,9 @@ def sprite(kind, text, maxw=900):
         ink = Image.new("L", (w + 2 * pad, h + 2 * pad), 0)
         ImageDraw.Draw(ink).text((pad - x0, pad - y0), text, font=f, fill=255)
         sh = ink.filter(ImageFilter.GaussianBlur(9)).point(lambda v: min(255, int(v * (1.5 if kind == "s" else 0.9))))
+        if kind == "s":            # a tight dark rim keeps small words readable on bright windows
+            rim = ink.filter(ImageFilter.GaussianBlur(3)).point(lambda v: min(215, int(v * 1.7)))
+            sh = ImageChops.lighter(sh, rim)
         im = Image.new("RGBA", ink.size, (0, 0, 0, 0))
         im.putalpha(sh)
         top = Image.new("RGBA", ink.size, (YELLOW if kind == "y" else WHITE) + (0,))
