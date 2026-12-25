@@ -149,7 +149,7 @@ L = [  # (words with start times, end, drop)
 
 def pos_y(t):
     if t >= BROLL[1]:
-        return 520      # outside: above her head
+        return 400      # outside: well above her head
     return 1150         # coat / process shots: a little under the centre
 
 
