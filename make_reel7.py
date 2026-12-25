@@ -73,7 +73,7 @@ def ts(x):
 
 
 SIZE, LH = 86, 108          # font size, line height (ASS px)
-CY = 1040                  # card centre
+TOP = 250                  # card top edge (below the Instagram header)
 cut = [0.0]
 for c in CLIPS:
     cut.append(cut[-1] + c[2])
@@ -89,7 +89,7 @@ for k, (lines, a, b, label) in enumerate(CARDS):
     fonts = ["KMB"] + ["KM5"] * (len(lines) - 1) if k == 0 else ["KMB"] * 1 + ["KM5"] * (len(lines) - 1)
     wmax = max(tw(t, f, SIZE) for t, f in zip(lines, fonts))
     cw, ch = int(wmax + 2 * 70), int(LH * len(lines) + 2 * 56)
-    x0, y0 = 540 - cw // 2, CY - ch // 2
+    x0, y0 = 540 - cw // 2, TOP  # cards hang from the top, the jacket stays free
     fade = "\\fad(160,120)"
     # soft shadow, card
     ev.append(f"Dialogue: 0,{ts(a)},{ts(b)},Box,,0,0,0,,{{\\an7\\pos({x0},{y0 + 10})\\c&H000000&\\alpha&HA0&\\blur12{fade}\\p1}}{rrect(cw, ch, 46)}")
