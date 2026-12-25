@@ -111,12 +111,12 @@ def compose(frame, t):
             low += (yy + spr[3] + 34 - low) * ease((t - at) / 0.25)
         low = round(low)
         if glass > 0:              # feathered blur strip behind the heavy lines
-            box = (0, top - 70, W, low + 36)
+            box = (0, top - 110, W, low + 76)
             part = frame.crop(box)
-            blur = part.filter(ImageFilter.GaussianBlur(26)).point(lambda v: int(v * 0.62))
+            blur = part.filter(ImageFilter.GaussianBlur(18)).point(lambda v: int(v * 0.88))
             m = np.zeros((box[3] - box[1], W), np.uint8)
-            m[34:-34, :] = int(255 * glass)
-            part.paste(blur, (0, 0), Image.fromarray(m).filter(ImageFilter.GaussianBlur(14)))
+            m[74:-74, :] = int(255 * glass)
+            part.paste(blur, (0, 0), Image.fromarray(m).filter(ImageFilter.GaussianBlur(26)))
             frame.paste(part, box[:2])
         for spr, yy, at in rows:
             if t >= at:
