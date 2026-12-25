@@ -36,9 +36,9 @@ BLOCKS = [
      [(16.34, 17.24, "мүмкіндік береді")]),
     (17.26, 18.84, 300, FULL, [("y", 17.26, "ҮШ МЕЗГІЛ"), ("w", 18.20, "ТАМАҚТАНУ")], []),
     (18.84, 20.23, 500, FULL, [], [(18.84, 20.23, "қосымша үйірмелер және")]),
-    (20.23, 21.42, 194, RIGHT, [], [(20.23, 20.76, "тасымалдау"), (20.76, 21.42, "қызметі бар")]),
-    (21.48, 26.05, 230, (455, 994), [("y", 24.02, "ДӘЛ ҚАЗІР БІЗГЕ"), ("w", 24.92, "ХАБАРЛАСЫҢЫЗ")],
-     [(21.48, 22.76, "балаңыздың сапалы"), (22.76, 23.38, "білім алғанын"), (23.38, 24.02, "қаласаңыз")]),
+    (20.23, 21.69, 194, RIGHT, [], [(20.23, 20.76, "тасымалдау"), (20.76, 21.69, "қызметі бар")]),
+    (21.72, 26.05, 230, (455, 994), [("y", 24.02, "ДӘЛ ҚАЗІР БІЗГЕ"), ("w", 24.92, "ХАБАРЛАСЫҢЫЗ")],
+     [(21.72, 22.76, "балаңыздың сапалы"), (22.76, 23.38, "білім алғанын"), (23.38, 24.02, "қаласаңыз")]),
 ]
 # the two boys fill this shot: slide the picture down so the words fit on the wall above them
 SHIFT = (20.22, 21.70, 100)
@@ -99,7 +99,10 @@ def put(frame, spr, y, k, cx):
 def compose(frame, t):
     if SHIFT[0] <= t < SHIFT[1]:
         px = np.asarray(frame)
-        frame = Image.fromarray(np.concatenate([np.repeat(px[:1], SHIFT[2], 0), px[:-SHIFT[2]]]))
+        # new wall above: the top rows averaged and smoothed sideways, so no streaks show
+        row = Image.fromarray(np.repeat(px[:6].mean(0, keepdims=True).astype(np.uint8), SHIFT[2], 0))
+        row = np.asarray(row.filter(ImageFilter.GaussianBlur(12)))
+        frame = Image.fromarray(np.concatenate([row, px[:-SHIFT[2]]]))
     for a, b, top, (left, right), heads, small in BLOCKS:
         if not a <= t < b:
             continue
