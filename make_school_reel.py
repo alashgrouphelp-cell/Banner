@@ -2,7 +2,7 @@
 glass strip, the remaining spoken words small underneath. Every line is fitted inside the safe margins.
 
 usage: make_school_reel.py source.mp4 fontsdir out.mp4 [--plan school_reel2_plan.py] [--sketch out.jpg]
-Without --plan it builds the first reel; a plan file replaces DUR, BLOCKS, HITS, SHIFT and SOFT.
+Without --plan it builds the first reel; a plan file replaces DUR, BLOCKS, HITS, SHIFTS, SOFT, TIGHT and REFRAME.
 """
 import os
 import subprocess
@@ -24,25 +24,33 @@ FULL, RIGHT = (90, 990), (490, 994)      # RIGHT keeps off the portraits painted
 
 # start, end, top, (left, right), [(kind, appears at, text)], [(from, to, small words)]
 BLOCKS = [
-    (0.00, 3.60, 300, FULL, [("y", 1.18, "АҒЫЛШЫН ТІЛІ ЖӘНЕ"), ("w", 2.08, "ТЕРЕҢДЕТІЛГЕН МАТЕМАТИКА")],
+    (0.00, 3.60, 388, FULL, [("y", 1.18, "АҒЫЛШЫН ТІЛІ ЖӘНЕ"), ("w", 2.08, "ТЕРЕҢДЕТІЛГЕН МАТЕМАТИКА")],
      [(0.00, 3.60, "бірінші сыныптан бастап")]),
-    (3.66, 8.55, 290, FULL, [("w", 3.66, "LEADER МЕКТЕБІНДЕ")],
+    (3.66, 8.55, 388, (190, 890), [("w", 3.66, "LEADER МЕКТЕБІНДЕ")],
      [(4.90, 5.50, "білім беру"), (5.50, 7.16, "«Білім-Инновация» лицейлері"),
       (7.16, 8.55, "жүйесі бойынша жүргізіледі")]),
-    (8.60, 14.14, 300, FULL, [("y", 9.42, "15-16 ОҚУШЫ"), ("w", 12.20, "НЕБӘРІ 10 ОҚУШЫ")],
+    (8.60, 14.14, 388, FULL, [("y", 9.42, "15-16 ОҚУШЫ"), ("w", 12.20, "НЕБӘРІ 10 ОҚУШЫ")],
      [(8.60, 10.90, "әр сыныпта"), (10.90, 13.50, "ал бастауыш сыныптарда"), (13.50, 14.14, "білім алады")]),
     (14.18, 15.35, 400, FULL, [], [(14.18, 15.35, "бұл әр балаға")]),
-    (15.35, 17.24, 300, RIGHT, [("w", 15.35, "ЖЕКЕ КӨҢІЛ"), ("w", 15.75, "БӨЛУГЕ")],
+    (15.35, 17.24, 388, RIGHT, [("w", 15.35, "ЖЕКЕ КӨҢІЛ"), ("w", 15.75, "БӨЛУГЕ")],
      [(16.34, 17.24, "мүмкіндік береді")]),
-    (17.26, 18.84, 300, FULL, [("y", 17.26, "ҮШ МЕЗГІЛ"), ("w", 18.20, "ТАМАҚТАНУ")], []),
+    (17.26, 18.84, 388, FULL, [("y", 17.26, "ҮШ МЕЗГІЛ"), ("w", 18.20, "ТАМАҚТАНУ")], []),
     (18.84, 20.23, 500, FULL, [], [(18.84, 20.23, "қосымша үйірмелер және")]),
-    (20.23, 21.69, 194, RIGHT, [], [(20.23, 20.76, "тасымалдау"), (20.76, 21.69, "қызметі бар")]),
-    (21.72, 26.05, 230, (455, 994), [("y", 24.02, "ДӘЛ ҚАЗІР БІЗГЕ"), ("w", 24.92, "ХАБАРЛАСЫҢЫЗ")],
-     [(21.72, 22.76, "балаңыздың сапалы"), (22.76, 23.38, "білім алғанын"), (23.38, 24.02, "қаласаңыз")]),
+    (20.23, 21.69, 400, FULL, [], [(20.23, 20.76, "тасымалдау"), (20.76, 21.69, "қызметі бар")]),
+    (21.72, 24.02, 354, (455, 994), [], [(21.72, 22.76, "балаңыздың сапалы"), (22.76, 23.38, "білім алғанын"),
+                                         (23.38, 24.02, "қаласаңыз")]),
+    (24.02, 26.05, 388, (560, 994), [("y", 24.02, "ДӘЛ ҚАЗІР БІЗГЕ"), ("w", 24.92, "ХАБАРЛАСЫҢЫЗ")], []),
 ]
-# the two boys fill this shot: slide the picture down so the words fit on the wall above them
-SHIFT = (20.22, 21.70, 100)
+# (from, to, pixels, mirror): slide the picture down so the plate and words fit above the heads;
+# the new strip on top is a smooth smear of the edge, or its mirror image on patterned walls
+SHIFTS = []
 HITS = [2.08, 3.66, 12.20, 15.35, 24.92]   # five key phrases get a whoosh + hit
+# reframed shots: (first frame, end frame, source prefix or None for SRC, its first frame, its end frame,
+# (x, y, width) of the 9:16 crop in 1080x1920 coordinates)
+# the two boys filled this shot up to the top edge, so reel 2's trophy shelves stand in
+REFRAME = [(607, 651, "aaa130e7", 500, 544, (0, 0, 1080))]
+TIGHT = (15.35,)                         # block starts whose small line sits closer to the heavy ones
+BADGE = (319, 224, 440, 136)             # red plate, on screen from first to last frame: x, y, width, height
 SOFT = ()                                # block starts whose small line also gets the blur strip
 if "--plan" in sys.argv:
     exec(open(sys.argv[sys.argv.index("--plan") + 1]).read())
@@ -60,6 +68,27 @@ def fitted(kind, text, maxw):
         if x1 - x0 <= maxw:
             return f, (x0, y0, x1, y1)
         size -= 1
+
+
+def badge():
+    """The red enrolment plate from the client's screenshot: two centred white lines and a pushpin."""
+    k = 3
+    f = ImageFont.truetype(f"{FONTS}/Inter.ttf", 37 * k)
+    f.set_variation_by_axes([32, 750])
+    im = Image.new("RGBA", (BADGE[2] * k, BADGE[3] * k), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    d.rounded_rectangle((0, 0, im.width - 1, im.height - 1), 24 * k, fill=(182, 27, 29, 255))
+    pin = Image.new("RGBA", (136, 128), (0, 0, 0, 0))
+    ImageDraw.Draw(pin).text((0, 0), "\U0001F4CC", font=ImageFont.truetype(
+        "/usr/share/fonts/truetype/noto/NotoColorEmoji.ttf", 109), embedded_color=True)
+    pin = pin.crop(pin.getbbox()).resize((40 * k, 40 * k), Image.LANCZOS)
+    one, two = "1-10 СЫНЫПТАРҒА", "ҚАБЫЛДАУ"
+    w = d.textlength(one, font=f)
+    x, y1, y2 = (im.width - w - 46 * k) / 2, 47 * k, 93 * k
+    im.alpha_composite(pin, (round(x), y1 - 20 * k))
+    d.text((x + 46 * k, y1), one, font=f, fill="white", anchor="lm")
+    d.text((im.width / 2, y2), two, font=f, fill="white", anchor="mm")
+    return im.resize((BADGE[2], BADGE[3]), Image.LANCZOS)
 
 
 CACHE = {}
@@ -84,6 +113,9 @@ def sprite(kind, text, maxw=900):
     return CACHE[kind, text, maxw]
 
 
+PLATE = badge()
+
+
 def ease(x):
     x = min(max(x, 0.0), 1.0)
     return 1 - (1 - x) ** 3
@@ -98,18 +130,21 @@ def put(frame, spr, y, k, cx):
         im = im.resize((round(im.width * s), round(im.height * s)), Image.LANCZOS)
         im.putalpha(im.getchannel("A").point(lambda v: int(v * k)))
     x, yy = round(cx - im.width / 2), round(y + h / 2 - im.height / 2)
+    assert y >= BADGE[1] + BADGE[3] + 14, "runs into the red plate"
     l, t, r, b = cx - w / 2, y, cx + w / 2, y + h
     assert any(l >= z[0] and t >= z[1] and r <= z[2] and b <= z[3] for z in ZONE), "outside the safe zone"
     frame.paste(im, (x, yy), im)
 
 
 def compose(frame, t):
-    if SHIFT[0] <= t < SHIFT[1]:
+    for a, b, down, mirror in SHIFTS:
+        if not a <= t < b:
+            continue
         px = np.asarray(frame)
         # new wall above: the top rows averaged and smoothed sideways, so no streaks show
-        row = Image.fromarray(np.repeat(px[:6].mean(0, keepdims=True).astype(np.uint8), SHIFT[2], 0))
-        row = np.asarray(row.filter(ImageFilter.GaussianBlur(12)))
-        frame = Image.fromarray(np.concatenate([row, px[:-SHIFT[2]]]))
+        row = Image.fromarray(np.repeat(px[:6].mean(0, keepdims=True).astype(np.uint8), down, 0))
+        row = px[down:0:-1] if mirror else np.asarray(row.filter(ImageFilter.GaussianBlur(12)))
+        frame = Image.fromarray(np.concatenate([row, px[:-down]]))
     for a, b, top, (left, right), heads, small in BLOCKS:
         if not a <= t < b:
             continue
@@ -141,7 +176,8 @@ def compose(frame, t):
                 put(frame, spr, yy, ease((t - at + 1 / FPS) / 0.25), cx)
         for p, q, text in small:
             if p <= t < q:
-                put(frame, sprite("s", text, maxw), bottom + 22, ease((t - p + 1 / FPS) / 0.12), cx)
+                put(frame, sprite("s", text, max(maxw, 560) if a in TIGHT else maxw), bottom + (0 if a in TIGHT else 22), ease((t - p + 1 / FPS) / 0.12), cx)
+    frame.paste(PLATE, BADGE[:2], PLATE)
     return frame
 
 
@@ -157,16 +193,45 @@ def read(p):
     return Image.frombytes("RGB", (W, H), raw) if len(raw) == W * H * 3 else None
 
 
+
+def reframed():
+    out = {}
+    for n0, n1, prefix, a, b, (x, y, w) in REFRAME:
+        folder = os.path.dirname(os.path.abspath(SRC))
+        path = SRC if prefix is None else next(os.path.join(folder, f) for f in os.listdir(folder) if f.startswith(prefix))
+        raw = subprocess.run(
+            ["ffmpeg", "-v", "error", "-i", path, "-vf",
+             f"fps={FPS},trim=start_frame={a}:end_frame={b},setpts=PTS-STARTPTS,scale={W}:{H}:flags=lanczos,unsharp=5:5:0.6",
+             "-f", "rawvideo", "-pix_fmt", "rgb24", "-"], stdout=subprocess.PIPE, check=True).stdout
+        size = W * H * 3
+        clip = [Image.frombytes("RGB", (W, H), raw[i * size:(i + 1) * size]) for i in range(len(raw) // size)]
+        assert len(clip) == b - a, "reframed clip is short"
+        for n in range(n0, n1):
+            im = clip[(n - n0) * len(clip) // (n1 - n0)]
+            out[n] = im.resize((W, H), Image.LANCZOS, box=(x, y, x + w, y + w * H / W))
+    return out
+
+
+SHOTS = reframed()
+
+
+def picture(frame, t):
+    return SHOTS.get(round(t * FPS), frame)
+
+
 if SKETCH:
     times = [float(x) for x in sys.argv[sys.argv.index("--at") + 1].split(",")] if "--at" in sys.argv else [3.2, 6.3, 13.2, 16.0, 20.6, 25.4]
     rows = -(-len(times) // 5)
     sheet = Image.new("RGB", (5 * 410 + 10, rows * 721 + 10), "white")
     for i, t in enumerate(times):
         p = reader(t)
-        fr = compose(read(p), t)
+        fr = compose(picture(read(p), t), t)
         p.kill()
         if "--zone" in sys.argv:
             d = ImageDraw.Draw(fr)
+            for g in range(200, H, 200):
+                d.line((0, g, W, g), fill=(0, 255, 0), width=3)
+                d.line((g, 0, g, H), fill=(0, 255, 0), width=3)
             for z in ZONE:
                 d.rectangle(z, outline=(255, 0, 80), width=4)
         sheet.paste(fr.resize((400, 711), Image.LANCZOS), (10 + i % 5 * 410, 10 + i // 5 * 721))
@@ -209,7 +274,7 @@ enc = subprocess.Popen(
     stdin=subprocess.PIPE)
 n = 0
 while (fr := read(src)) is not None:
-    enc.stdin.write(compose(fr, n / FPS).tobytes())
+    enc.stdin.write(compose(picture(fr, n / FPS), n / FPS).tobytes())
     n += 1
 enc.stdin.close()
 code = enc.wait()
