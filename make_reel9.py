@@ -73,12 +73,11 @@ def ts(x):
 
 
 CW, CYC, DROP = 980, 300, 180
-CARDS = [  # lines, start, check icon
-    (["KIIMCHISTKA —", "Шымкенттегі кәсіби", "химиялық тазалау"], 0.25, False),
-    (["Қиын дақтарды кәсіби тазалау"], 3.6, True),
-    (["Киіміңізге ұқыпты күтім"], 6.9, True),
-    (["Жылдам әрі сапалы қызмет"], 10.2, True),
-    (["Әр киімге жеке көзқарас"], 13.5, True),
+CARDS = [  # lines, start, check icon (only the four points, as the user asked)
+    (["Қиын дақтарды кәсіби тазалау"], 0.25, True),
+    (["Киіміңізге ұқыпты күтім"], 4.4, True),
+    (["Жылдам әрі сапалы қызмет"], 8.5, True),
+    (["Әр киімге жеке көзқарас"], 12.6, True),
 ]
 SIZE = min(84, int(64 * 840 / max(tw(l, "KMB", 64) + (90 if chk else 0) for ls, _, chk in CARDS for l in ls)))
 ICON = 76
