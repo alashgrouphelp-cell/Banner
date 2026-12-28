@@ -15,7 +15,7 @@ os.makedirs(WORK, exist_ok=True)
 T = [tuple(map(float, l.split("\t")[:2])) for l in open(WORDS).read().splitlines()]
 BLUE = "&H00F1973B&"
 CX = 483                      # centre of the safe zone at the bottom (78..888)
-Y1, Y2 = 1290, 1405           # main line, handwritten line
+Y1, Y2 = 1300, 1380           # main line, handwritten line
 SIZE, SSIZE = 84, 140
 KM, KA = 0.64, 0.856          # libass size -> PIL px (win metrics)
 FM = ImageFont.truetype(os.path.join(FONTS, "KMB.ttf"), round(SIZE * KM))
@@ -80,15 +80,14 @@ for k, (main, hw) in enumerate(CH):
         ev.append(f"Dialogue: 1,{ts(a)},{ts(b)},Main,,0,0,0,,{{\\an4\\move({x:.0f},{y0},{x:.0f},{Y1},{off},{off + 260})"
                   f"\\alpha&HFF&\\t({off},{off + 120},\\alpha&H00&){SH}\\fad(0,120)}}{w}")
         x += wd + sp
-    if hw:
+    if hw:   # second line: same plain white font, tight under the first line
         t, i = hw
         st = max(a, T[i][0] - 0.05)
         off = int((st - a) * 1000)
-        wd = FA.getlength(t)
-        assert wd < 810, (t, wd)
-        x0, x1 = CX - wd / 2 - 20, CX + wd / 2 + 30
-        ev.append(f"Dialogue: 1,{ts(a)},{ts(b)},Hand,,0,0,0,,{{\\an5\\pos({CX},{Y2}){SH}\\bord1.5\\3c&H000000&\\3a&HA0&"
-                  f"\\clip({x0:.0f},1300,{x0:.0f},1560)\\t({off},{off + 450},\\clip({x0:.0f},1300,{x1:.0f},1560))\\fad(0,120)}}{t}")
+        wd = FM.getlength(t)
+        assert wd < 800, (t, wd)
+        ev.append(f"Dialogue: 1,{ts(a)},{ts(b)},Main,,0,0,0,,{{\\an4\\move({CX - wd / 2:.0f},{Y2 + 40},{CX - wd / 2:.0f},{Y2},{off},{off + 260})"
+                  f"\\alpha&HFF&\\t({off},{off + 120},\\alpha&H00&){SH}\\fad(0,120)}}{t}")
 
 ass = f"""[Script Info]
 ScriptType: v4.00+
