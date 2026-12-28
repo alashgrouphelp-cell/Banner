@@ -72,46 +72,41 @@ def ts(x):
     return f"{int(h)}:{int(m):02d}:{s:05.2f}"
 
 
-# everything together on one story-style card (like the old story): title, then the four check
-# points; the card slides down from the top once and stays to the end
-CW, TOPY, DROP = 960, 250, 180
-TITLE = ["KIIMCHISTKA — Шымкенттегі", "кәсіби химиялық тазалау"]
-POINTS = ["Қиын дақтарды кәсіби тазалау", "Киіміңізге ұқыпты күтім",
-          "Жылдам әрі сапалы қызмет", "Әр киімге жеке көзқарас"]
-CARDS = [(TITLE + POINTS, 0.25, False)]
-SIZE = min(66, int(66 * 860 / max(tw(t, "KMB", 66) for t in TITLE)))
-PS = SIZE                       # point size
-ICON = int(PS * 0.95)
-LHT, LHP = SIZE * 1.2, PS * 1.45
-pw = max(tw(t, "KMB", PS) for t in POINTS) + ICON + 22
-ch = int(60 + LHT * len(TITLE) + 26 + LHP * len(POINTS) + 50)
-x0, y0 = 540 - CW // 2, TOPY
-A, B = 0.25, DUR
-fade = "\\fad(220,0)"
-sc = ICON / 76
-TICK = " ".join(str(round(float(v) * sc)) if v.replace('.', '').isdigit() else v
-                for v in "m 18 39 l 32 53 l 59 24 l 53 18 l 32 41 l 24 33".split())
-
-
-def mv(x, y):
-    return f"\\move({round(x)},{round(y - DROP)},{round(x)},{round(y)},0,300)"
-
-
+CW, CYC, DROP = 980, 300, 180
+CARDS = [  # lines, start, check icon
+    (["KIIMCHISTKA —", "Шымкенттегі кәсіби", "химиялық тазалау"], 0.25, False),
+    (["Қиын дақтарды кәсіби тазалау"], 3.6, True),
+    (["Киіміңізге ұқыпты күтім"], 6.9, True),
+    (["Жылдам әрі сапалы қызмет"], 10.2, True),
+    (["Әр киімге жеке көзқарас"], 13.5, True),
+]
+SIZE = min(84, int(64 * 840 / max(tw(l, "KMB", 64) + (90 if chk else 0) for ls, _, chk in CARDS for l in ls)))
+ICON = 76
+TICK = "m 18 39 l 32 53 l 59 24 l 53 18 l 32 41 l 24 33"
 ev = []
-ev.append(f"Dialogue: 0,{ts(A)},{ts(B)},Box,,0,0,0,,{{\\an7{mv(x0, y0 + 8)}\\c&H000000&\\alpha&HB4&\\blur10{fade}\\p1}}{rrect(CW, ch, 44)}")
-ev.append(f"Dialogue: 1,{ts(A)},{ts(B)},Box,,0,0,0,,{{\\an7{mv(x0, y0)}\\c{WHITE}{fade}\\p1}}{rrect(CW, ch, 44)}")
-y = y0 + 60 + LHT / 2
-for i, t in enumerate(TITLE):
-    col = "" if i == 0 else f"\\c{BLUE}"
-    ev.append(f"Dialogue: 2,{ts(A)},{ts(B)},Card,,0,0,0,,{{\\an5{mv(540, y)}{col}{fade}}}{t}")
-    y += LHT
-y += 26 - LHT / 2 + LHP / 2
-gx = 540 - pw / 2
-for t in POINTS:
-    ev.append(f"Dialogue: 2,{ts(A)},{ts(B)},Box,,0,0,0,,{{\\an7{mv(gx, y - ICON / 2)}\\c{BLUE}{fade}\\p1}}{rrect(ICON, ICON, ICON // 2)}")
-    ev.append(f"Dialogue: 3,{ts(A)},{ts(B)},Box,,0,0,0,,{{\\an7{mv(gx, y - ICON / 2)}\\c{WHITE}{fade}\\p1}}{TICK}")
-    ev.append(f"Dialogue: 2,{ts(A)},{ts(B)},Card,,0,0,0,,{{\\an4{mv(gx + ICON + 22, y)}\\fs{PS}{fade}}}{t}")
-    y += LHP
+for k, (ls, a, chk) in enumerate(CARDS):
+    b = CARDS[k + 1][1] if k + 1 < len(CARDS) else DUR
+    fade = f"\\fad(200,{0 if k + 1 == len(CARDS) else 150})"
+    ch = 120 + int(SIZE * 1.15 * len(ls))
+    x0, y0 = 540 - CW // 2, 250   # every card hangs from the same top edge, under the story header
+    CYC = y0 + ch // 2
+
+    def mv(x, y):
+        return f"\\move({round(x)},{round(y - DROP)},{round(x)},{round(y)},0,260)"
+    ev.append(f"Dialogue: 0,{ts(a)},{ts(b)},Box,,0,0,0,,{{\\an7{mv(x0, y0 + 8)}\\c&H000000&\\alpha&HB4&\\blur10{fade}\\p1}}{rrect(CW, ch, 44)}")
+    ev.append(f"Dialogue: 1,{ts(a)},{ts(b)},Box,,0,0,0,,{{\\an7{mv(x0, y0)}\\c{WHITE}{fade}\\p1}}{rrect(CW, ch, 44)}")
+    if chk:
+        t = ls[0]
+        gw = ICON + 24 + tw(t, "KMB", SIZE)
+        gx = 540 - gw / 2
+        ev.append(f"Dialogue: 2,{ts(a)},{ts(b)},Box,,0,0,0,,{{\\an7{mv(gx, CYC - ICON / 2)}\\c{BLUE}{fade}\\p1}}{rrect(ICON, ICON, ICON // 2)}")
+        ev.append(f"Dialogue: 3,{ts(a)},{ts(b)},Box,,0,0,0,,{{\\an7{mv(gx, CYC - ICON / 2)}\\c{WHITE}{fade}\\p1}}{TICK}")
+        ev.append(f"Dialogue: 2,{ts(a)},{ts(b)},Card,,0,0,0,,{{\\an4{mv(gx + ICON + 24, CYC)}{fade}}}{t}")
+    else:
+        for i, l in enumerate(ls):
+            y = CYC + (i - (len(ls) - 1) / 2) * SIZE * 1.15
+            col = "" if i == 0 else f"\\c{BLUE}"
+            ev.append(f"Dialogue: 2,{ts(a)},{ts(b)},Card,,0,0,0,,{{\\an5{mv(540, y)}{col}{fade}}}{l}")
 
 ass = f"""[Script Info]
 ScriptType: v4.00+
@@ -135,7 +130,7 @@ vf = f"ass={ass_path}:fontsdir={FONTS}"
 if SKETCH:
     from PIL import Image
     ims = []
-    for i, t in enumerate([2.0, 6.0, 10.0, 15.5]):
+    for i, t in enumerate([2.0, 5.0, 8.5, 15.5]):
         p = os.path.join(WORK, f"sk{i}.png")
         run(["ffmpeg", "-v", "error", "-y", "-i", base, "-ss", f"{t}", "-frames:v", "1", "-vf", vf, p])
         ims.append(Image.open(p).resize((360, 640)))
