@@ -14,9 +14,9 @@ SKETCH = sys.argv[sys.argv.index("--sketch") + 1] if "--sketch" in sys.argv else
 os.makedirs(WORK, exist_ok=True)
 T = [tuple(map(float, l.split("\t")[:2])) for l in open(WORDS).read().splitlines()]
 BLUE = "&H00F1973B&"
-CX = 483                      # centre of the safe zone at the bottom (78..888)
-Y1, Y2 = 1310, 1376           # main line, handwritten line
-SIZE, SSIZE = 84, 140
+CX = 540                      # centred on the frame; widest line still ends before x 888
+Y1, Y2 = 1320, 1380           # main line, handwritten line
+SIZE, SSIZE = 74, 140
 KM, KA = 0.64, 0.856          # libass size -> PIL px (win metrics)
 FM = ImageFont.truetype(os.path.join(FONTS, "KMB.ttf"), round(SIZE * KM))
 FA = ImageFont.truetype(os.path.join(FONTS, "KAnd.ttf"), round(SSIZE * KA))
@@ -68,7 +68,7 @@ for k, (main, hw) in enumerate(CH):
         b = min(b, T[CH[k + 1][0][0][1]][0] - 0.02)
     ws = [FM.getlength(w) for w, _ in main]
     tot = sum(ws) + sp * (len(ws) - 1)
-    assert tot < 800, (main, tot)
+    assert CX + tot / 2 < 888, (main, tot)
     x = CX - tot / 2
     for j, ((w, i), wd) in enumerate(zip(main, ws)):
         st = max(a, T[i][0] - 0.05)
@@ -85,7 +85,7 @@ for k, (main, hw) in enumerate(CH):
         st = max(a, T[i][0] - 0.05)
         off = int((st - a) * 1000)
         wd = FM.getlength(t)
-        assert wd < 800, (t, wd)
+        assert CX + wd / 2 < 888, (t, wd)
         ev.append(f"Dialogue: 1,{ts(a)},{ts(b)},Main,,0,0,0,,{{\\an4\\move({CX - wd / 2:.0f},{Y2 + 40},{CX - wd / 2:.0f},{Y2},{off},{off + 260})"
                   f"\\alpha&HFF&\\t({off},{off + 120},\\alpha&H00&){SH}\\fad(0,120)}}{t}")
 
